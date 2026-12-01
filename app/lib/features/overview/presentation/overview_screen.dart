@@ -217,7 +217,7 @@ class _NetWorthCard extends StatelessWidget {
                   ),
                   StatTile(
                     icon: Icons.credit_card,
-                    color: colors.chart[2],
+                    color: colors.debt,
                     label: l10n.overviewCardDebt,
                     value: MoneyText(overview.creditCardDebt),
                   ),

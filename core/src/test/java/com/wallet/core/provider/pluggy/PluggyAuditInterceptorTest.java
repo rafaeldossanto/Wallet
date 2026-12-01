@@ -140,7 +140,7 @@ class PluggyAuditInterceptorTest {
 
     @ParameterizedTest
     @CsvSource({
-            "403, provider.auth_failed",
+            "403, provider.forbidden",
             "404, provider.not_found",
             "429, provider.rate_limited",
             "500, provider.unavailable",

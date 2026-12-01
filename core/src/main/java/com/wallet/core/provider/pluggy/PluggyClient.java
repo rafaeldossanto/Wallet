@@ -263,8 +263,14 @@ class PluggyClient {
         if (ex instanceof HttpClientErrorException.NotFound) {
             return ProviderErrors.notFound("such resource");
         }
-        if (ex instanceof HttpClientErrorException.Unauthorized || ex instanceof HttpClientErrorException.Forbidden) {
+        if (ex instanceof HttpClientErrorException.Unauthorized) {
             return ProviderErrors.authFailed();
+        }
+        // The apiKey was accepted (a refused one is 401, or 403 on /auth itself, see authenticate):
+        // this is a product the application has no access to, not a credentials problem.
+        if (ex instanceof HttpClientErrorException.Forbidden) {
+            log.warn("[PLUGGY] Request refused: status=403 code={}", ProviderErrors.FORBIDDEN);
+            return ProviderErrors.forbidden();
         }
         if (ex instanceof RestClientResponseException response) {
             int status = response.getStatusCode().value();

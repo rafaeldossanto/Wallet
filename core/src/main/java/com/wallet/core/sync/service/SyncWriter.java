@@ -17,6 +17,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static java.util.Objects.nonNull;
+
 /**
  * The only transactional step of a sync. Everything was already read from the provider, so the
  * database is never held open while waiting on the network, and the write is all or nothing.
@@ -34,6 +36,9 @@ class SyncWriter {
      * Empty when the connection was unlinked while the sync read from the provider: nothing is
      * written. Otherwise the connection stays locked until the write commits, so an unlink waits for
      * it and then cascades over everything written.
+     *
+     * @param investments null when the provider refused them: the positions are left as they are,
+     *                    since an empty list would close every one of them
      */
     @Transactional
     public Optional<BankingSyncResult> write(LinkedConnection connection, ProviderItem item, LocalDate today,
@@ -42,7 +47,9 @@ class SyncWriter {
             return Optional.empty();
         }
         BankingSyncResult result = bankingSync.apply(connection.id(), connection.userId(), today, accounts);
-        investmentSync.apply(connection.id(), connection.userId(), today, investments);
+        if (nonNull(investments)) {
+            investmentSync.apply(connection.id(), connection.userId(), today, investments);
+        }
         registry.recordSyncSucceeded(connection.id(), item.lastUpdatedAt(), clock.instant(),
                 item.institutionName(), item.institutionImageUrl(), item.consentExpiresAt());
         return Optional.of(result);

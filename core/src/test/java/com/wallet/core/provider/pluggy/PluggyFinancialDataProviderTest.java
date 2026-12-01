@@ -170,6 +170,25 @@ class PluggyFinancialDataProviderTest {
     }
 
     @Test
+    void credentialsRefusedWith403AreStillAnAuthFailure() {
+        pluggy.stubFor(post("/auth").willReturn(aResponse().withStatus(403)));
+
+        assertErrorCode(() -> provider.findItem(ITEM_ID), ProviderErrors.AUTH_FAILED);
+    }
+
+    /** The apiKey was accepted: a 403 on a data call is a product the plan leaves out, not wrong credentials. */
+    @Test
+    void aProductTheApplicationCannotReadIsRefusedNotAnAuthFailure(CapturedOutput output) {
+        pluggy.stubFor(get(urlPathEqualTo("/investments")).willReturn(aResponse().withStatus(403)
+                .withBody("{\"code\":403,\"message\":\"Product not enabled for client-id\"}")));
+
+        assertErrorCode(() -> provider.listInvestments(ITEM_ID), ProviderErrors.FORBIDDEN);
+        assertThat(output)
+                .contains("[PLUGGY] Request refused: status=403 code=provider.forbidden")
+                .doesNotContain("Product not enabled");
+    }
+
+    @Test
     void withoutCredentialsNothingIsSentToPluggy() {
         PluggyFinancialDataProvider unconfigured = providerWith("", "");
 

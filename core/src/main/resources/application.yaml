@@ -212,7 +212,10 @@ wallet:
     # Empty = the core still starts; any call to the provider answers provider.not_configured.
     client-id: ${PLUGGY_CLIENT_ID:}
     client-secret: ${PLUGGY_CLIENT_SECRET:}
-    timeout: 10s
+    # Connect and read timeout of each call (transactions come one cursor page per call). Raising it
+    # also lengthens the account deletion, which revokes up to max-connections-per-user items one at
+    # a time while the BFF waits (wallet.core.slow-read-timeout there, 2m): keep the two in step.
+    timeout: ${WALLET_PLUGGY_TIMEOUT:10s}
     api-key-ttl: 2h
 
 management:

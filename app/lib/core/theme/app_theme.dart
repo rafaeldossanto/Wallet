@@ -6,17 +6,21 @@ class WalletColors extends ThemeExtension<WalletColors> {
   const WalletColors({
     required this.inflow,
     required this.warning,
+    required this.debt,
     required this.chart,
     required this.highlight,
     required this.onHighlight,
     required this.feature,
-    required this.onFeature,
   });
 
   /// Money coming in. Money going out stays in the normal text color: red would make every
   /// purchase look like a problem.
   final Color inflow;
   final Color warning;
+
+  /// What is owed on credit cards: the overview's "Faturas de cartão" and, in shades, each bill in
+  /// the salary bar.
+  final Color debt;
 
   /// Series colors for the charts, in order.
   final List<Color> chart;
@@ -25,28 +29,27 @@ class WalletColors extends ThemeExtension<WalletColors> {
   final Color highlight;
   final Color onHighlight;
 
-  /// The electric blue of the card that leads a screen (the spending calendar).
+  /// The electric blue: the money in the accounts, and the see-through tint of the spending calendar.
   final Color feature;
-  final Color onFeature;
 
   @override
   WalletColors copyWith({
     Color? inflow,
     Color? warning,
+    Color? debt,
     List<Color>? chart,
     Color? highlight,
     Color? onHighlight,
     Color? feature,
-    Color? onFeature,
   }) =>
       WalletColors(
         inflow: inflow ?? this.inflow,
         warning: warning ?? this.warning,
+        debt: debt ?? this.debt,
         chart: chart ?? this.chart,
         highlight: highlight ?? this.highlight,
         onHighlight: onHighlight ?? this.onHighlight,
         feature: feature ?? this.feature,
-        onFeature: onFeature ?? this.onFeature,
       );
 
   @override
@@ -57,11 +60,11 @@ class WalletColors extends ThemeExtension<WalletColors> {
     return WalletColors(
       inflow: Color.lerp(inflow, other.inflow, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      debt: Color.lerp(debt, other.debt, t)!,
       chart: [for (var index = 0; index < chart.length; index++) Color.lerp(chart[index], other.chart[index], t)!],
       highlight: Color.lerp(highlight, other.highlight, t)!,
       onHighlight: Color.lerp(onHighlight, other.onHighlight, t)!,
       feature: Color.lerp(feature, other.feature, t)!,
-      onFeature: Color.lerp(onFeature, other.onFeature, t)!,
     );
   }
 }
@@ -112,11 +115,11 @@ abstract final class AppTheme {
         const WalletColors(
           inflow: Color(0xFF34D399),
           warning: Color(0xFFFBBF24),
+          debt: Color(0xFFF87171),
           chart: _chart,
           highlight: _lime,
           onHighlight: _ink,
           feature: _blue,
-          onFeature: Colors.white,
         ),
       );
 
@@ -147,11 +150,11 @@ abstract final class AppTheme {
         const WalletColors(
           inflow: Color(0xFF059669),
           warning: Color(0xFFD97706),
+          debt: Color(0xFFDC2626),
           chart: _chart,
           highlight: _lime,
           onHighlight: _ink,
           feature: _blue,
-          onFeature: Colors.white,
         ),
       );
 
