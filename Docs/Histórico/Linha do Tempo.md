@@ -350,3 +350,5 @@ atualizado: 2026-10-19
 - **Calendário de gastos translúcido e menor**, a pedido do Rafael, depois de ver os prints da
   interface: o fundo azul sólido virou um véu de azul com borda fina, e a grade passou a ocupar a
   largura do cartão com semanas baixas (36 px), sem sobra vazia nas laterais. A sobra do Planejamento continua no azul cheio. Ver [[App Flutter]].
+- O bloco "Faturas de cartão" da visão geral passou do rosa dos gráficos para vermelho, uma cor
+  própria do tema (`WalletColors.debt`), a pedido do Rafael.

@@ -255,7 +255,8 @@ lida antes do primeiro quadro, então o app nunca abre no tema errado.
 - **Nos dois:** azul elétrico (`#3D5AFE`) nas ações e no cartão que puxa a tela (a sobra do
   Planejamento; o calendário usa o azul translúcido); verde-limão (`#D4F34A`) no que está selecionado (destino, dia); cartões com
   cantos de 24 px. Fora isso, cor só com significado: verde para dinheiro entrando, amarelo
-  para aviso, vermelho para erro e as fatias dos gráficos.
+  para aviso, vermelho para erro e para a dívida de cartão (o bloco "Faturas de cartão" da visão
+  geral, desde 2026-12-01, a pedido do Rafael) e as fatias dos gráficos.
 - **Bancos:** o logo real que a Pluggy manda (`imageUrl` do conector, SVG no CDN dela, com CORS
   aberto) num círculo branco, desde 2026-10-03 a pedido do Rafael. Enquanto carrega, sem logo ou
   se falhar, as iniciais na cor da marca (`InstitutionColors`). Os SVGs da Pluggy pintam as
