@@ -13,7 +13,13 @@ faturas e investimentos de todas as instituições, e quanto sobra do salário n
 mesma conta abre no tablet Android, no navegador e no app instalável de Windows. O
 iPhone está pausado (só o `.ipa` sem assinatura, para o AltStore).
 
-> [!success] Estado em 2026-10-19: T03 a T20 prontos, versão v0.1.4 publicada
+> [!success] Estado em 2026-12-01: versão v0.1.6 publicada
+> Desde a v0.1.4 (abaixo), entraram pela `main` a lista de espera, o deploy preparado, a senha
+> esquecida, a LGPD, os webhooks da Pluggy (PR #5, sem release próprio da 0.1.5) e, em
+> 2026-12-01, a Pluggy com dados reais e os cartões translúcidos (PRs #7 e #8). O Meu Pluggy já
+> está ligado aos bancos do Rafael, inclusive o do salário. Ver [[Linha do Tempo]].
+
+> [!info] Estado em 2026-10-19: T03 a T20 prontos, versão v0.1.4 publicada
 > Core, BFF e o [[App Flutter]] (Android, navegador, Windows e iOS) no GitHub, com 244
 > testes no core, 88 no BFF e 181 no app. A `dev` entrou na `main` em três PRs (#1 a #3):
 > Android com Pluggy Connect e atualização pelo próprio app, auditoria das chamadas à
