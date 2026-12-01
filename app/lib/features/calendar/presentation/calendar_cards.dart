@@ -115,7 +115,10 @@ class _MonthStepper extends StatelessWidget {
 class _MonthGrid extends StatelessWidget {
   const _MonthGrid({required this.controller, required this.calendar});
 
-  static const maxGridWidth = 300.0;
+  /// Each week is this tall however wide the card gets: the days spread across the width instead
+  /// of growing, and each day's circle is as big as the row.
+  static const dayHeight = 36.0;
+  static const daySpacing = 2.0;
 
   final CalendarController controller;
   final CalendarMonth calendar;
@@ -135,43 +138,39 @@ class _MonthGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Days the size of a button, however wide the card gets.
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxGridWidth),
-            child: Column(
+        Row(
+          children: [
+            for (final weekday in weekdays)
+              Expanded(
+                child: Text(weekday.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall?.copyWith(color: ink.withValues(alpha: 0.7))),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final dayWidth = (constraints.maxWidth - daySpacing * 6) / 7;
+            return GridView.count(
+              crossAxisCount: 7,
+              childAspectRatio: dayWidth / dayHeight,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: daySpacing,
+              crossAxisSpacing: daySpacing,
               children: [
-                Row(
-                  children: [
-                    for (final weekday in weekdays)
-                      Expanded(
-                        child: Text(weekday.toUpperCase(),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.labelSmall?.copyWith(color: ink.withValues(alpha: 0.7))),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                GridView.count(
-                  crossAxisCount: 7,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 2,
-                  crossAxisSpacing: 2,
-                  children: [
-                    for (var blank = 0; blank < leading; blank++) const SizedBox.shrink(),
-                    for (var day = 1; day <= daysInMonth; day++)
-                      _DayCell(
-                        date: DateTime(month.year, month.month, day),
-                        spending: calendar.dayOf(DateTime(month.year, month.month, day)),
-                        busiest: busiest,
-                        controller: controller,
-                      ),
-                  ],
-                ),
+                for (var blank = 0; blank < leading; blank++) const SizedBox.shrink(),
+                for (var day = 1; day <= daysInMonth; day++)
+                  _DayCell(
+                    date: DateTime(month.year, month.month, day),
+                    spending: calendar.dayOf(DateTime(month.year, month.month, day)),
+                    busiest: busiest,
+                    controller: controller,
+                  ),
               ],
-            ),
-          ),
+            );
+          },
         ),
         const SizedBox(height: 8),
         Row(
@@ -238,22 +237,28 @@ class _DayCell extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: future ? '' : label,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: future ? null : () => controller.toggle(date),
-          child: Container(
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: background,
-              shape: BoxShape.circle,
-              border: today && !selected ? Border.all(color: colors.feature, width: 1.5) : null,
-            ),
-            child: Text(
-              '${date.day}',
-              style: theme.textTheme.labelMedium?.copyWith(
-                    color: foreground,
-                    fontWeight: spending == null ? FontWeight.w400 : FontWeight.w700,
-                  ),
+        // The week's row is wider than tall: the day is a circle as tall as the row, in its middle.
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: future ? null : () => controller.toggle(date),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: background,
+                  shape: BoxShape.circle,
+                  border: today && !selected ? Border.all(color: colors.feature, width: 1.5) : null,
+                ),
+                child: Text(
+                  '${date.day}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                        color: foreground,
+                        fontWeight: spending == null ? FontWeight.w400 : FontWeight.w700,
+                      ),
+                ),
+              ),
             ),
           ),
         ),

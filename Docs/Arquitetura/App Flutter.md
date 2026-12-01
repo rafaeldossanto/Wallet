@@ -268,7 +268,8 @@ lida antes do primeiro quadro, então o app nunca abre no tema errado.
 - Cabeçalho com "Olá, Rafael!" e a data por extenso.
 - Patrimônio e mês em blocos (`StatTile`) com ícone colorido.
 - **Calendário de gastos:** desde 2026-12-01, a pedido do Rafael, num cartão translúcido (12% do
-  azul sobre o fundo, borda azul fina) e mais compacto (grade de até 300 px). O texto segue a cor
+  azul sobre o fundo, borda azul fina) e mais compacto: a grade ocupa a largura do cartão com
+  semanas de 36 px de altura, e cada dia é um círculo dessa altura no meio da coluna. O texto segue a cor
   do tema, e os dias com gasto ficam num azul mais forte quanto mais se gastou, com o número
   branco quando o azul escurece.
   Sem dia selecionado, a lista ao lado mostra os gastos do **mês inteiro** (com o dia e o banco
