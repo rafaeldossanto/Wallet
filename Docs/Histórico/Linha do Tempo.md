@@ -347,3 +347,6 @@ atualizado: 2026-10-19
   que já estava gravado. Ver [[Sincronização]].
 - O tempo limite da Pluggy ficou configurável (`WALLET_PLUGGY_TIMEOUT`, padrão 10 s), sem
   aumentar o padrão: a exclusão de conta está calibrada nele.
+- **Calendário de gastos translúcido e menor**, a pedido do Rafael, depois de ver os prints da
+  interface: o fundo azul sólido virou um véu de azul com borda fina, e a grade ficou mais
+  compacta. A sobra do Planejamento continua no azul cheio. Ver [[App Flutter]].

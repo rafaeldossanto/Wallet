@@ -25,7 +25,8 @@ class WalletColors extends ThemeExtension<WalletColors> {
   final Color highlight;
   final Color onHighlight;
 
-  /// The electric blue of the card that leads a screen (the spending calendar).
+  /// The electric blue of the card that leads a screen (the planning's leftover); the spending
+  /// calendar takes it as a see-through tint.
   final Color feature;
   final Color onFeature;
 
