@@ -357,3 +357,9 @@ atualizado: 2026-10-19
 - O resumo "Sobra do mês" do Planejamento também saiu do azul cheio, a pedido do Rafael: véu
   cinza translúcido no tema escuro e véu claro no claro, com borda fina. Nenhum cartão usa mais o
   azul sólido; o `onFeature` saiu do tema.
+- O Rafael conectou pelo Open Finance o banco onde recebe o salário. O Planejamento passa a ler o
+  líquido exato do mês pela categoria Salário da Pluggy; se ela não marcar o depósito como salário,
+  o plano é um "Marcar como salário" que aprende a origem.
+- **v0.1.6** (build 7) lançada, a pedido do Rafael: leva tudo desde a v0.1.4, já que a 0.1.5 subiu
+  a versão mas nunca ganhou tag. O APK ainda sai com a chave de debug: os segredos de assinatura
+  do Android continuam faltando no GitHub.
