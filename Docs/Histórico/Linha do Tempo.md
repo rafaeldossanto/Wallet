@@ -334,3 +334,16 @@ atualizado: 2026-10-19
   - Os dois `ExceptionLog` passaram a usar `nonNull`.
   - O registro de acesso passou a ser montado no `AccessRecordMapper`, seguindo as convenções da
     casa.
+
+## 2026-12-01
+
+- O Rafael ligou o Meu Pluggy aos bancos de verdade. Antes de rodar com dados reais, a integração
+  foi conferida contra o SDK oficial da Pluggy (`pluggy-node`): login, item e seus 7 status,
+  contas, `/v2/transactions` com cursor, faturas e investimentos batem com o que o Wallet lê.
+  Seguem abertos para a T02, com dados reais: o sinal do valor no cartão, o `clientUserId` dos
+  itens do Meu Pluggy e se o Meu Pluggy entrega um item por banco ou um só.
+- **Produto recusado não derruba a sincronização:** um 403 numa chamada de dados virou
+  `provider.forbidden`. Faturas e investimentos recusados são pulados, sem apagar nem fechar o
+  que já estava gravado. Ver [[Sincronização]].
+- O tempo limite da Pluggy ficou configurável (`WALLET_PLUGGY_TIMEOUT`, padrão 10 s), sem
+  aumentar o padrão: a exclusão de conta está calibrada nele.

@@ -1,6 +1,6 @@
 ---
 tags: [arquitetura, sync, pluggy]
-atualizado: 2026-10-24
+atualizado: 2026-12-01
 ---
 
 # Sincronização
@@ -110,6 +110,16 @@ O Wallet grava sempre **valor positivo + direção**:
   próximo ciclo tenta de novo. Nada do que já estava gravado é apagado.
 - Erro no meio: a sincronização de uma conexão roda numa transação só; ou grava tudo,
   ou nada.
+- **Produto recusado (403)** (desde 2026-12-01): a chave da Pluggy foi aceita, mas a aplicação
+  não tem acesso àquele produto. O código é `provider.forbidden`, não mais `provider.auth_failed`,
+  que fica só para credencial recusada. Faturas e investimentos recusados não derrubam a
+  sincronização: ela segue com contas e transações, avisa no log
+  (`[SYNC] Connection …: the provider refused the investments`) e deixa o que já estava gravado
+  como estava. Investimentos recusados não chegam ao `InvestmentSync`, porque uma lista vazia
+  fecharia todas as posições. Recusa em item, contas ou transações continua falhando a rodada.
+- **Tempo limite:** 10 s por chamada (`WALLET_PLUGGY_TIMEOUT`). As transações vêm uma página de
+  cursor por chamada. Aumentar o valor também alonga a exclusão de conta, que revoga até 10 itens
+  em sequência enquanto o BFF espera 2 min (`wallet.core.slow-read-timeout`).
 - **Conexão desvinculada no meio:** é ação normal do usuário, não falha. A sincronização
   confere em dois pontos, ao marcar `SYNCING` e antes de gravar, e para com log `INFO`
   e `SKIPPED connection.gone`. O `SyncWriter` trava a linha da conexão antes de gravar:

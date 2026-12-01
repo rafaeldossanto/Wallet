@@ -267,6 +267,48 @@ class SyncFlowIT {
                 .containsExactly("inv-1");
     }
 
+    /** A plan without investments must not close the positions already stored, nor fail the sync. */
+    @Test
+    void investmentsTheProviderRefusesAreKeptAsTheyWere() {
+        when(provider.listAccounts(itemId)).thenReturn(List.of(checking()));
+        when(provider.listInvestments(itemId))
+                .thenReturn(List.of(investment("inv-1")))
+                .thenThrow(ProviderErrors.forbidden());
+
+        syncService.syncNow(connectionId, SyncTrigger.MANUAL);
+        assertThat(syncService.syncNow(connectionId, SyncTrigger.MANUAL)).isEqualTo(SyncRunStatus.SUCCEEDED);
+
+        assertThat(investments.findByConnectionId(connectionId))
+                .singleElement()
+                .satisfies(investment -> assertThat(investment.getClosedAt()).isNull());
+        assertThat(accountIds()).hasSize(1);
+    }
+
+    @Test
+    void billsTheProviderRefusesDoNotStopTheSync() {
+        stubStandardData();
+        when(provider.listBills("card-1")).thenThrow(ProviderErrors.forbidden());
+
+        assertThat(syncService.syncNow(connectionId, SyncTrigger.MANUAL)).isEqualTo(SyncRunStatus.SUCCEEDED);
+
+        assertThat(activeTransactions()).extracting(AccountTransaction::getProviderTransactionId)
+                .containsExactlyInAnyOrder("tx-1", "tx-2", "card-tx-1");
+        assertThat(bills.findAll()).noneMatch(bill -> bill.getProviderBillId().equals("bill-" + itemId));
+        assertThat(investments.findByConnectionId(connectionId)).hasSize(1);
+    }
+
+    /** Only the optional products are skipped: a refusal anywhere else still fails the sync. */
+    @Test
+    void transactionsTheProviderRefusesStillFailTheSync() {
+        stubStandardData();
+        when(provider.listTransactions(any(), any(), any(), any())).thenThrow(ProviderErrors.forbidden());
+
+        assertThat(syncService.syncNow(connectionId, SyncTrigger.MANUAL)).isEqualTo(SyncRunStatus.FAILED);
+
+        assertThat(lastRun().getErrorCode()).isEqualTo(ProviderErrors.FORBIDDEN);
+        assertThat(accountIds()).isEmpty();
+    }
+
     @Test
     void manualSyncRunsInTheBackgroundAndIsRateLimited() throws Exception {
         stubStandardData();
