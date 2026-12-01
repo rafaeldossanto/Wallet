@@ -19,8 +19,8 @@ class PlanSlice {
 List<PlanSlice> planSlices(MonthPlan plan, BuildContext context) {
   final l10n = context.l10n;
   final colors = context.walletColors;
-  // The first chart color is the blue of the card the bar sits on.
-  final billColors = colors.chart.sublist(2, 6);
+  // Bills are card debt: shades of its red, so two cards still tell apart in the bar and the legend.
+  final billColors = [for (final step in _billShades) _lighter(colors.debt, step)];
   // A card goes by its bank ("Nubank" says more than "Cartão de crédito"), unless the bank has two.
   final banks = [for (final bill in plan.bills) bill.institutionName];
   String nameOf(PlanBill bill) {
@@ -34,6 +34,14 @@ List<PlanSlice> planSlices(MonthPlan plan, BuildContext context) {
     if (!plan.totals.fixedExpenses.isZero) PlanSlice(l10n.planningLegendFixed, plan.totals.fixedExpenses, colors.chart[6]),
     if (plan.totals.leftover > Money.zero) PlanSlice(l10n.planningLegendLeftover, plan.totals.leftover, colors.highlight),
   ];
+}
+
+/// How far each bill's red moves from [WalletColors.debt] in lightness, in the order of the bills.
+const _billShades = [0.0, -0.12, 0.1, -0.22];
+
+Color _lighter(Color color, double step) {
+  final hsl = HSLColor.fromColor(color);
+  return hsl.withLightness((hsl.lightness + step).clamp(0.0, 1.0)).toColor();
 }
 
 /// A rounded bar of [slices], each as wide as its share of the whole.

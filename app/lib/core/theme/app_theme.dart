@@ -19,7 +19,8 @@ class WalletColors extends ThemeExtension<WalletColors> {
   final Color inflow;
   final Color warning;
 
-  /// What is owed on credit cards, where it stands as a total (the overview's "Faturas de cartão").
+  /// What is owed on credit cards: the overview's "Faturas de cartão" and, in shades, each bill in
+  /// the salary bar.
   final Color debt;
 
   /// Series colors for the charts, in order.
