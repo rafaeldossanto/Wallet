@@ -11,7 +11,6 @@ class WalletColors extends ThemeExtension<WalletColors> {
     required this.highlight,
     required this.onHighlight,
     required this.feature,
-    required this.onFeature,
   });
 
   /// Money coming in. Money going out stays in the normal text color: red would make every
@@ -30,10 +29,8 @@ class WalletColors extends ThemeExtension<WalletColors> {
   final Color highlight;
   final Color onHighlight;
 
-  /// The electric blue of the card that leads a screen (the planning's leftover); the spending
-  /// calendar takes it as a see-through tint.
+  /// The electric blue: the money in the accounts, and the see-through tint of the spending calendar.
   final Color feature;
-  final Color onFeature;
 
   @override
   WalletColors copyWith({
@@ -44,7 +41,6 @@ class WalletColors extends ThemeExtension<WalletColors> {
     Color? highlight,
     Color? onHighlight,
     Color? feature,
-    Color? onFeature,
   }) =>
       WalletColors(
         inflow: inflow ?? this.inflow,
@@ -54,7 +50,6 @@ class WalletColors extends ThemeExtension<WalletColors> {
         highlight: highlight ?? this.highlight,
         onHighlight: onHighlight ?? this.onHighlight,
         feature: feature ?? this.feature,
-        onFeature: onFeature ?? this.onFeature,
       );
 
   @override
@@ -70,7 +65,6 @@ class WalletColors extends ThemeExtension<WalletColors> {
       highlight: Color.lerp(highlight, other.highlight, t)!,
       onHighlight: Color.lerp(onHighlight, other.onHighlight, t)!,
       feature: Color.lerp(feature, other.feature, t)!,
-      onFeature: Color.lerp(onFeature, other.onFeature, t)!,
     );
   }
 }
@@ -126,7 +120,6 @@ abstract final class AppTheme {
           highlight: _lime,
           onHighlight: _ink,
           feature: _blue,
-          onFeature: Colors.white,
         ),
       );
 
@@ -162,7 +155,6 @@ abstract final class AppTheme {
           highlight: _lime,
           onHighlight: _ink,
           feature: _blue,
-          onFeature: Colors.white,
         ),
       );
 

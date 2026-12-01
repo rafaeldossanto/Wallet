@@ -252,8 +252,8 @@ lida antes do primeiro quadro, então o app nunca abre no tema errado.
 
 - **Escuro:** fundo quase preto (`#0B0B0C`), cartões em cinza escuro.
 - **Claro:** fundo cinza suave (`#EEF0F4`), cartões brancos com borda fina.
-- **Nos dois:** azul elétrico (`#3D5AFE`) nas ações e no cartão que puxa a tela (a sobra do
-  Planejamento; o calendário usa o azul translúcido); verde-limão (`#D4F34A`) no que está selecionado (destino, dia); cartões com
+- **Nos dois:** azul elétrico (`#3D5AFE`) nas ações (e, translúcido, no calendário de gastos);
+  verde-limão (`#D4F34A`) no que está selecionado (destino, dia); cartões com
   cantos de 24 px. Fora isso, cor só com significado: verde para dinheiro entrando, amarelo
   para aviso, vermelho para erro e para a dívida de cartão (desde 2026-12-01, a pedido do Rafael:
   o bloco "Faturas de cartão" da visão geral e, em tons de vermelho, cada fatura na barra do
@@ -288,7 +288,8 @@ as faturas. Aba **Planejamento** (no trilho e no "Mais" do celular), com o selet
 mês que vem; depois disso não há fatura para mostrar). As regras estão no [[Core#Planejamento do mês (desde 2026-10-18)]];
 o app não faz conta com dinheiro, só lê os totais.
 
-- **Resumo** (cartão azul): a sobra em destaque e uma barra
+- **Resumo** (desde 2026-12-01, a pedido do Rafael, num cartão translúcido em vez do azul: véu
+  cinza no tema escuro, véu claro no claro, borda fina): a sobra em destaque e uma barra
   empilhada com o salário dividido entre cada fatura, os gastos fixos e a sobra (verde-limão),
   com a legenda. O cartão aparece pelo nome do banco ("Nubank"), ou pelo do cartão quando o banco
   tem dois. Mês no vermelho: a barra divide o que sai e o cartão diz quanto falta.

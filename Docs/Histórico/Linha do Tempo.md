@@ -349,8 +349,11 @@ atualizado: 2026-10-19
   aumentar o padrão: a exclusão de conta está calibrada nele.
 - **Calendário de gastos translúcido e menor**, a pedido do Rafael, depois de ver os prints da
   interface: o fundo azul sólido virou um véu de azul com borda fina, e a grade passou a ocupar a
-  largura do cartão com semanas baixas (36 px), sem sobra vazia nas laterais. A sobra do Planejamento continua no azul cheio. Ver [[App Flutter]].
+  largura do cartão com semanas baixas (36 px), sem sobra vazia nas laterais. Ver [[App Flutter]].
 - O bloco "Faturas de cartão" da visão geral passou do rosa dos gráficos para vermelho, uma cor
   própria do tema (`WalletColors.debt`), a pedido do Rafael. As faturas na barra do salário (sobra
   do mês, na visão geral e no Planejamento) seguem o mesmo vermelho, em tons, para dois cartões
   não se confundirem.
+- O resumo "Sobra do mês" do Planejamento também saiu do azul cheio, a pedido do Rafael: véu
+  cinza translúcido no tema escuro e véu claro no claro, com borda fina. Nenhum cartão usa mais o
+  azul sólido; o `onFeature` saiu do tema.
