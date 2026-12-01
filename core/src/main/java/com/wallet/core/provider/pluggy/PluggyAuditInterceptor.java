@@ -74,7 +74,8 @@ class PluggyAuditInterceptor implements ClientHttpRequestInterceptor {
             return null;
         }
         return switch (status) {
-            case 401, 403 -> ProviderErrors.AUTH_FAILED;
+            case 401 -> ProviderErrors.AUTH_FAILED;
+            case 403 -> ProviderErrors.FORBIDDEN;
             case 404 -> ProviderErrors.NOT_FOUND;
             case 429 -> RATE_LIMITED;
             default -> ProviderErrors.UNAVAILABLE;

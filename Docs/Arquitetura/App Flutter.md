@@ -1,6 +1,6 @@
 ---
 tags: [arquitetura, flutter, app]
-atualizado: 2026-10-23
+atualizado: 2026-12-01
 ---
 
 # App Flutter
@@ -252,10 +252,12 @@ lida antes do primeiro quadro, então o app nunca abre no tema errado.
 
 - **Escuro:** fundo quase preto (`#0B0B0C`), cartões em cinza escuro.
 - **Claro:** fundo cinza suave (`#EEF0F4`), cartões brancos com borda fina.
-- **Nos dois:** azul elétrico (`#3D5AFE`) nas ações e no cartão que puxa a tela (o
-  calendário); verde-limão (`#D4F34A`) no que está selecionado (destino, dia); cartões com
+- **Nos dois:** azul elétrico (`#3D5AFE`) nas ações (e, translúcido, no calendário de gastos);
+  verde-limão (`#D4F34A`) no que está selecionado (destino, dia); cartões com
   cantos de 24 px. Fora isso, cor só com significado: verde para dinheiro entrando, amarelo
-  para aviso, vermelho para erro e as fatias dos gráficos.
+  para aviso, vermelho para erro e para a dívida de cartão (desde 2026-12-01, a pedido do Rafael:
+  o bloco "Faturas de cartão" da visão geral e, em tons de vermelho, cada fatura na barra do
+  salário) e as fatias dos gráficos.
 - **Bancos:** o logo real que a Pluggy manda (`imageUrl` do conector, SVG no CDN dela, com CORS
   aberto) num círculo branco, desde 2026-10-03 a pedido do Rafael. Enquanto carrega, sem logo ou
   se falhar, as iniciais na cor da marca (`InstitutionColors`). Os SVGs da Pluggy pintam as
@@ -267,7 +269,11 @@ lida antes do primeiro quadro, então o app nunca abre no tema errado.
 
 - Cabeçalho com "Olá, Rafael!" e a data por extenso.
 - Patrimônio e mês em blocos (`StatTile`) com ícone colorido.
-- **Calendário de gastos** (cartão azul): os dias do mês mais claros quanto mais se gastou.
+- **Calendário de gastos:** desde 2026-12-01, a pedido do Rafael, num cartão translúcido (12% do
+  azul sobre o fundo, borda azul fina) e mais compacto: a grade ocupa a largura do cartão com
+  semanas de 36 px de altura, e cada dia é um círculo dessa altura no meio da coluna. O texto segue a cor
+  do tema, e os dias com gasto ficam num azul mais forte quanto mais se gastou, com o número
+  branco quando o azul escurece.
   Sem dia selecionado, a lista ao lado mostra os gastos do **mês inteiro** (com o dia e o banco
   de cada um, paginada com "Ver mais"); tocar num dia mostra só aquele dia; tocar de novo no
   mesmo dia volta ao mês. O total vem do calendário, então lista e calendário batem.
@@ -282,7 +288,8 @@ as faturas. Aba **Planejamento** (no trilho e no "Mais" do celular), com o selet
 mês que vem; depois disso não há fatura para mostrar). As regras estão no [[Core#Planejamento do mês (desde 2026-10-18)]];
 o app não faz conta com dinheiro, só lê os totais.
 
-- **Resumo** (cartão azul, como o que abre a visão geral): a sobra em destaque e uma barra
+- **Resumo** (desde 2026-12-01, a pedido do Rafael, num cartão translúcido em vez do azul: véu
+  cinza no tema escuro, véu claro no claro, borda fina): a sobra em destaque e uma barra
   empilhada com o salário dividido entre cada fatura, os gastos fixos e a sobra (verde-limão),
   com a legenda. O cartão aparece pelo nome do banco ("Nubank"), ou pelo do cartão quando o banco
   tem dois. Mês no vermelho: a barra divide o que sai e o cartão diz quanto falta.

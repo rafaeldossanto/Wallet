@@ -12,6 +12,8 @@ public class ProviderErrors {
     public static final String AUTH_FAILED = "provider.auth_failed";
     public static final String NOT_FOUND = "provider.not_found";
     public static final String UNAVAILABLE = "provider.unavailable";
+    /** Our credentials are good, but this resource is refused: a product the plan does not include. */
+    public static final String FORBIDDEN = "provider.forbidden";
 
     public DomainException notConfigured() {
         return new DomainException(ErrorType.UNAVAILABLE, NOT_CONFIGURED,
@@ -24,6 +26,10 @@ public class ProviderErrors {
 
     public DomainException notFound(String what) {
         return new DomainException(ErrorType.NOT_FOUND, NOT_FOUND, "Data provider has no " + what);
+    }
+
+    public DomainException forbidden() {
+        return new DomainException(ErrorType.UNAVAILABLE, FORBIDDEN, "Data provider refused access to this resource");
     }
 
     public DomainException unavailable(String detail) {

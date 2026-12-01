@@ -102,34 +102,42 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final colors = context.walletColors;
-    final onFeature = colors.onFeature;
+    final ink = theme.colorScheme.onSurface;
     final leftover = plan.totals.leftover;
     final slices = planSlices(plan, context);
+    // See-through, so the bar's colors are what stands out: a gray veil on the dark theme, a light
+    // one on the light theme's gray page.
+    final dark = theme.brightness == Brightness.dark;
     return Card(
-      color: colors.feature,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      color: Colors.white.withValues(alpha: dark ? 0.06 : 0.55),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: ink.withValues(alpha: dark ? 0.12 : 0.08)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.planningLeftover, style: theme.textTheme.titleMedium?.copyWith(color: onFeature)),
+            Text(l10n.planningLeftover, style: theme.textTheme.titleMedium?.copyWith(color: ink)),
             const SizedBox(height: 8),
-            MoneyText(leftover, style: theme.textTheme.displaySmall?.copyWith(color: onFeature)),
+            MoneyText(leftover, style: theme.textTheme.displaySmall?.copyWith(color: ink)),
             const SizedBox(height: 4),
             Text(l10n.planningLeftoverFormula,
-                style: theme.textTheme.bodySmall?.copyWith(color: onFeature.withValues(alpha: 0.8))),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 16),
-            PlanBar(slices: slices, track: onFeature.withValues(alpha: 0.2)),
+            PlanBar(slices: slices, track: ink.withValues(alpha: 0.1)),
             const SizedBox(height: 12),
-            PlanLegend(slices: slices, textColor: onFeature),
+            PlanLegend(slices: slices, textColor: ink),
             if (plan.salary.source == SalarySource.none) ...[
               const SizedBox(height: 12),
-              _Notice(text: l10n.planningNoSalaryHint, color: onFeature),
+              _Notice(text: l10n.planningNoSalaryHint, color: ink),
             ] else if (leftover.isNegative) ...[
               const SizedBox(height: 12),
-              _Notice(text: l10n.planningShortfall(leftover.abs().format()), color: onFeature),
+              _Notice(text: l10n.planningShortfall(leftover.abs().format()), color: ink),
             ],
           ],
         ),

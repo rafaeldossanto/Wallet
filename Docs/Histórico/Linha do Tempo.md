@@ -334,3 +334,26 @@ atualizado: 2026-10-19
   - Os dois `ExceptionLog` passaram a usar `nonNull`.
   - O registro de acesso passou a ser montado no `AccessRecordMapper`, seguindo as convenções da
     casa.
+
+## 2026-12-01
+
+- O Rafael ligou o Meu Pluggy aos bancos de verdade. Antes de rodar com dados reais, a integração
+  foi conferida contra o SDK oficial da Pluggy (`pluggy-node`): login, item e seus 7 status,
+  contas, `/v2/transactions` com cursor, faturas e investimentos batem com o que o Wallet lê.
+  Seguem abertos para a T02, com dados reais: o sinal do valor no cartão, o `clientUserId` dos
+  itens do Meu Pluggy e se o Meu Pluggy entrega um item por banco ou um só.
+- **Produto recusado não derruba a sincronização:** um 403 numa chamada de dados virou
+  `provider.forbidden`. Faturas e investimentos recusados são pulados, sem apagar nem fechar o
+  que já estava gravado. Ver [[Sincronização]].
+- O tempo limite da Pluggy ficou configurável (`WALLET_PLUGGY_TIMEOUT`, padrão 10 s), sem
+  aumentar o padrão: a exclusão de conta está calibrada nele.
+- **Calendário de gastos translúcido e menor**, a pedido do Rafael, depois de ver os prints da
+  interface: o fundo azul sólido virou um véu de azul com borda fina, e a grade passou a ocupar a
+  largura do cartão com semanas baixas (36 px), sem sobra vazia nas laterais. Ver [[App Flutter]].
+- O bloco "Faturas de cartão" da visão geral passou do rosa dos gráficos para vermelho, uma cor
+  própria do tema (`WalletColors.debt`), a pedido do Rafael. As faturas na barra do salário (sobra
+  do mês, na visão geral e no Planejamento) seguem o mesmo vermelho, em tons, para dois cartões
+  não se confundirem.
+- O resumo "Sobra do mês" do Planejamento também saiu do azul cheio, a pedido do Rafael: véu
+  cinza translúcido no tema escuro e véu claro no claro, com borda fina. Nenhum cartão usa mais o
+  azul sólido; o `onFeature` saiu do tema.

@@ -8,8 +8,10 @@ import com.wallet.core.connection.ConsentValidity;
 import com.wallet.core.connection.LinkedConnection;
 import com.wallet.core.provider.FinancialDataProvider;
 import com.wallet.core.provider.ProviderAccount;
+import com.wallet.core.provider.ProviderBill;
 import com.wallet.core.provider.ProviderCallContext;
 import com.wallet.core.provider.ProviderCallReason;
+import com.wallet.core.provider.ProviderErrors;
 import com.wallet.core.provider.ProviderInvestment;
 import com.wallet.core.provider.ProviderItem;
 import com.wallet.core.provider.ProviderItemStatus;
@@ -27,6 +29,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
@@ -118,7 +121,8 @@ public class SyncService {
         List<AccountSyncData> accounts = provider.listAccounts(connection.providerItemId()).stream()
                 .map(account -> readAccount(connection, account, today))
                 .toList();
-        List<ProviderInvestment> investments = provider.listInvestments(connection.providerItemId());
+        List<ProviderInvestment> investments = unlessRefused(connectionId, "investments",
+                () -> provider.listInvestments(connection.providerItemId()));
 
         Optional<BankingSyncResult> written = writer.write(connection, item, today, accounts, investments);
         if (written.isEmpty()) {
@@ -161,6 +165,31 @@ public class SyncService {
                 from,
                 today,
                 provider.listTransactions(account.id(), account.kind(), from, today),
-                account.kind().isCreditCard() ? provider.listBills(account.id()) : List.of());
+                account.kind().isCreditCard() ? billsOf(connection, account) : List.of());
+    }
+
+    /** Bills are only ever added or updated, so none read leaves the stored ones as they are. */
+    private List<ProviderBill> billsOf(LinkedConnection connection, ProviderAccount account) {
+        List<ProviderBill> bills = unlessRefused(connection.id(), "bills", () -> provider.listBills(account.id()));
+        return isNull(bills) ? List.of() : bills;
+    }
+
+    /**
+     * Bills and investments are products the provider's plan may leave out. Refused
+     * ({@link ProviderErrors#FORBIDDEN}), the sync goes on with the accounts and transactions
+     * instead of failing whole; any other failure still fails it.
+     *
+     * @return null when refused: not read, which the caller must not take for "there are none"
+     */
+    private static <T> List<T> unlessRefused(UUID connectionId, String product, Supplier<List<T>> read) {
+        try {
+            return read.get();
+        } catch (DomainException ex) {
+            if (!ProviderErrors.FORBIDDEN.equals(ex.getCode())) {
+                throw ex;
+            }
+            log.warn("[SYNC] Connection {}: the provider refused the {}; synced without them", connectionId, product);
+            return null;
+        }
     }
 }
