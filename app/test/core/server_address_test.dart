@@ -18,9 +18,22 @@ void main() {
     expect(ServerAddress.normalize('http://meu-pc.local:8080/'), 'http://meu-pc.local:8080');
     expect(ServerAddress.normalize('https://wallet.example.com'), 'https://wallet.example.com',
         reason: 'a full address keeps its own port');
+    expect(ServerAddress.normalize('app.example.com'), 'https://app.example.com',
+        reason: 'a name on the internet is the server, on https');
+    expect(ServerAddress.normalize(' App.Example.com '), 'https://app.example.com');
+    expect(ServerAddress.normalize('meu-pc.local'), 'http://meu-pc.local:8080', reason: 'a .local name is the PC at home');
+    expect(ServerAddress.normalize('localhost'), 'http://localhost:8080');
     expect(ServerAddress.normalize(''), isNull);
     expect(ServerAddress.normalize('ftp://192.168.0.10'), isNull);
     expect(ServerAddress.normalize('http://'), isNull);
+  });
+
+  test('only an address of this machine is this machine', () {
+    expect(ServerAddress.isThisMachine('http://localhost:8080'), isTrue);
+    expect(ServerAddress.isThisMachine('http://127.0.0.1:8080'), isTrue);
+    expect(ServerAddress.isThisMachine('http://[::1]:8080'), isTrue);
+    expect(ServerAddress.isThisMachine('http://192.168.0.10:8080'), isFalse);
+    expect(ServerAddress.isThisMachine('https://app.example.com'), isFalse);
   });
 
   test('the address is remembered, and "Usar o padrão" goes back to the build\'s', () async {

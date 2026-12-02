@@ -103,7 +103,9 @@ projeto Flutter e o mesmo código Dart; o Flutter gera o executável nativo a pa
   responde em 2 minutos, a abertura diz qual e onde está o log. Sair encerra os dois antes do
   instalador de uma atualização trocar os arquivos; um job object do Windows
   (`windows_process_job.dart`, com `KILL_ON_JOB_CLOSE`) os encerra também se o app travar. O
-  instalador da atualização fica fora do job, porque precisa sobreviver ao app.
+  instalador da atualização fica fora do job, porque precisa sobreviver ao app. Apontado para o
+  servidor na internet (o endereço não é `localhost`), o app não sobe nada; com a variável
+  `WALLET_BFF_URL` definida no GitHub, o instalador nem leva os servidores ([[Deploy]]).
 - **Sessão:** como no celular. O refresh token vai no corpo (`X-Wallet-Client: desktop`) e fica
   no cofre do Windows (`flutter_secure_storage`, cifrado com a conta do usuário).
 - **Bloqueio:** depois de 5 minutos minimizado, pede o Windows Hello (PIN, rosto ou digital),

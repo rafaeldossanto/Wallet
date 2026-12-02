@@ -109,6 +109,21 @@ void main() {
     expect(host.status.phase, ServerHostPhase.ready);
   });
 
+  test('pointed at the server on the internet, the app starts nothing', () async {
+    final host = LocalServers(
+      home: home,
+      logs: logs,
+      environment: {'WALLET_DATA_KEY': 'a-key'},
+      launch: (executable, arguments, {required workingDirectory}) async => throw StateError('nothing to start'),
+      probe: (_) async => false,
+      wanted: () => false,
+    );
+
+    expect(await host.ensureRunning(), isTrue);
+
+    expect(host.status.phase, ServerHostPhase.ready);
+  });
+
   test('servers already running are used as they are', () async {
     up = {8081: true, 8080: true};
     final host = servers();

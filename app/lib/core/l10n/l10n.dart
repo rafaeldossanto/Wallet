@@ -30,6 +30,7 @@ extension ErrorMessages on AppLocalizations {
         'auth.wrong_password' => errorWrongPassword,
         'auth.locked' => _locked(error.lockedUntil, now ?? DateTime.now()),
         'auth.email_taken' => errorEmailTaken,
+        'auth.registration_closed' => errorRegistrationClosed,
         'auth.email_unchanged' => errorEmailUnchanged,
         'auth.link_invalid' => errorLinkInvalid,
         'auth.busy' || 'service.busy' => errorBusy,
