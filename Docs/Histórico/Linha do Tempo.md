@@ -387,3 +387,4 @@ atualizado: 2026-10-19
   Java 25 do `jlink`; o app inicia os dois ao abrir ("Iniciando o Wallet…") e encerra ao sair, com
   um job object para o caso de travar. O workflow Desktop testa o Java embutido subindo o BFF. Ver
   [[App Flutter]].
+- **v0.1.9** (build 10) preparada com isso, a pedido do Rafael; a tag é ele quem cria.
