@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 import '../session/session_controller.dart';
 
 /// The browser: a computer is often shared or left unlocked, so the session ends after
-/// [timeout] without a click, scroll or key press.
+/// [timeout] without a click, scroll or key press. Not in the personal mode, where the PC is the owner's and
+/// there is no sign-in to come back to.
 class IdleTimeout extends StatefulWidget {
   const IdleTimeout({
     super.key,
@@ -53,7 +54,7 @@ class _IdleTimeoutState extends State<IdleTimeout> {
   void _touch() => _lastActivity = widget.now();
 
   void _check() {
-    if (!widget.session.isSignedIn) {
+    if (!widget.session.isSignedIn || widget.session.isPersonal) {
       _touch();
       return;
     }

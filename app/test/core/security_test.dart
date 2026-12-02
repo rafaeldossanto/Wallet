@@ -126,5 +126,26 @@ void main() {
       expect(session.isSignedIn, isFalse);
       expect(session.lastSignOutReason, SignOutReason.idle);
     });
+
+    /// The PC is the owner's and there is no sign-in to come back to: the session never ends for being idle.
+    testWidgets('in the personal mode the session never ends for being idle', (tester) async {
+      bff.personal();
+      await tester.runAsync(session.restore);
+      expect(session.isPersonal, isTrue);
+      await tester.pumpWidget(IdleTimeout(
+        session: session,
+        now: () => now,
+        checkEvery: const Duration(seconds: 1),
+        child: const SizedBox.expand(),
+      ));
+
+      now = now.add(const Duration(hours: 5));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+
+      expect(session.isSignedIn, isTrue);
+      expect(session.lastSignOutReason, isNull);
+      expect(bff.calls('POST', '/api/auth/logout'), isEmpty);
+    });
   });
 }

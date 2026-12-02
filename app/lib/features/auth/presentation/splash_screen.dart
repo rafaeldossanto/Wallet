@@ -22,7 +22,7 @@ class SplashScreen extends StatelessWidget {
               Icon(Icons.account_balance_wallet_outlined, size: 56, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 24),
               if (session.status == SessionStatus.unreachable) ...[
-                Text(l10n.splashUnreachable, textAlign: TextAlign.center),
+                Text(_reason(l10n, session), textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 FilledButton.tonal(onPressed: session.restore, child: Text(l10n.actionRetry)),
               ] else
@@ -34,3 +34,11 @@ class SplashScreen extends StatelessWidget {
     );
   }
 }
+
+/// Offline, by default. The personal mode has two answers worth saying: the database has the wrong number of
+/// accounts, and this device is outside the network the server answers.
+String _reason(AppLocalizations l10n, SessionController session) => switch (session.restoreError) {
+      final error? when error.code == 'auth.personal_mode_ambiguous' || error.code == 'network.not_local' =>
+        l10n.errorMessage(error),
+      _ => l10n.splashUnreachable,
+    };

@@ -139,6 +139,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get serverChange => 'Alterar';
 
   @override
+  String get notPairedTitle => 'Este aparelho ainda não tem acesso';
+
+  @override
+  String get notPairedBody => 'Abra o Wallet no PC para liberar este aparelho.';
+
+  @override
   String get serverDialogTitle => 'Endereço do servidor';
 
   @override
@@ -1268,6 +1274,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsWindowSolid => 'Sólido';
+
+  @override
+  String get errorPersonalModeAmbiguous =>
+      'O modo pessoal precisa de exatamente uma conta no banco.';
+
+  @override
+  String get errorNetworkNotLocal =>
+      'Este servidor só atende aparelhos da sua rede.';
 
   @override
   String get errorNetworkUnreachable =>
