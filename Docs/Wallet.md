@@ -13,7 +13,10 @@ faturas e investimentos de todas as instituições, e quanto sobra do salário n
 mesma conta abre no tablet Android, no navegador e no app instalável de Windows. O
 iPhone está pausado (só o `.ipa` sem assinatura, para o AltStore).
 
-> [!success] Estado em 2026-12-02: versão v0.1.7 publicada, com o modo pessoal
+> [!success] Estado em 2026-12-02: versão v0.1.8 publicada
+> Contas reais pelo MeuPluggy funcionando (datas puras da Pluggy, banco real em cada conexão).
+
+> [!info] Estado em 2026-12-02: versão v0.1.7 publicada, com o modo pessoal
 > O Wallet abre sem login no PC do dono e só atende o próprio PC e a rede local. Ver
 > [[Autenticação]] e [[Linha do Tempo]].
 
