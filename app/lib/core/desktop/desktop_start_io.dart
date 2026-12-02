@@ -16,6 +16,8 @@ import '../updates/updater.dart';
 import 'desktop.dart';
 import 'desktop_settings.dart';
 import 'inno_setup_launcher.dart';
+import 'local_servers.dart';
+import 'windows_process_job.dart';
 
 /// Passed by the Windows sign-in entry (and by an update that happened in the tray): start in the
 /// tray, without a window.
@@ -31,7 +33,12 @@ Future<Desktop?> startDesktop(List<String> args) async {
     return null;
   }
   final settings = await DesktopSettings.load(RegistryStartupLaunch());
+  // Started before the window, so the Java servers boot while Flutter draws the first frames; the
+  // session's restore waits for this same attempt.
+  final servers = _localServers();
+  unawaited(servers.ensureRunning());
   final shell = await _WindowShell.open(settings, hidden: args.contains(hiddenArgument));
+  shell.servers = servers;
   final updater = Updater(
     // The manifest is not limited to 60 requests an hour as the API is; the API covers the
     // releases published before it.
@@ -44,7 +51,23 @@ Future<Desktop?> startDesktop(List<String> args) async {
   );
   shell.updater = updater;
   updater.start();
-  return Desktop(settings: settings, updater: updater, window: shell);
+  return Desktop(settings: settings, updater: updater, window: shell, servers: servers);
+}
+
+/// `{app}\server` next to Wallet.exe, with the logs in `%LOCALAPPDATA%\Wallet\logs` (where the
+/// updater keeps its downloads too). The servers read the user's environment variables, as when
+/// they were started by hand: WALLET_DB_PASSWORD, WALLET_DATA_KEY, PLUGGY_CLIENT_ID...
+LocalServers _localServers() {
+  final appDir = File(Platform.resolvedExecutable).parent.path;
+  final localAppData = Platform.environment['LOCALAPPDATA'] ?? Directory.systemTemp.path;
+  return LocalServers(
+    home: Directory('$appDir\\server'),
+    logs: Directory('$localAppData\\Wallet\\logs'),
+    environment: Platform.environment,
+    launch: startProcess,
+    probe: probeHealth,
+    job: WindowsProcessJob(),
+  );
 }
 
 /// The frameless window and the tray icon. The window's red button hides it in the tray while
@@ -62,6 +85,7 @@ class _WindowShell with WindowListener implements WindowControls {
   final DesktopSettings _settings;
   final _maximized = ValueNotifier(false);
   Updater? updater;
+  ServerHost? servers;
 
   // Held for as long as the icon should show: a collected wrapper removes it. The menu stays
   // alive natively once attached; its items are kept for their click listeners.
@@ -157,8 +181,10 @@ class _WindowShell with WindowListener implements WindowControls {
     await windowManager.focus();
   }
 
-  /// Quits for good, installing a downloaded update on the way out.
+  /// Quits for good, installing a downloaded update on the way out. The servers stop first: their
+  /// files are among those an update replaces.
   Future<void> quit() async {
+    await servers?.stop();
     await updater?.installOnQuit();
     _trayIcon?.dispose();
     _trayIcon = null;

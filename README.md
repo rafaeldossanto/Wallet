@@ -174,9 +174,22 @@ cada mudança no `app/`: abra a última execução em Actions → Desktop e baix
   "Abrir com o Windows".
 - O instalador não é assinado: na primeira vez o Windows avisa "O Windows protegeu o
   computador" (Mais informações → Executar assim mesmo).
-- Até o deploy, o app instalado fala com o BFF deste PC (`localhost:8080`): core e BFF precisam
-  estar rodando. Com a variável de repositório `WALLET_BFF_URL` definida no GitHub, o build
-  aponta para ela.
+- **O app sobe o core e o BFF sozinho.** O instalador leva os dois jars e um Java 25 enxuto
+  (`{app}\server`). Ao abrir, o Wallet inicia os dois escondidos e mostra "Iniciando o Wallet…" até
+  eles responderem; ao sair (Sair na bandeja), encerra os dois. Nada fica rodando com o Wallet
+  fechado, e se o app travar o Windows encerra os servidores junto (job object). Fechar no X só
+  esconde na bandeja, então os servidores continuam no ar para o tablet.
+  - Precisa do Postgres rodando e das mesmas variáveis de ambiente do Windows de quando você subia
+    à mão: `WALLET_DB_PASSWORD`, `WALLET_DATA_KEY` (sem ela o core não sobe, para não gravar com
+    uma chave que some), `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET`.
+  - Os logs ficam em `%LOCALAPPDATA%\Wallet\logs` (`core.log` e `bff.log`, com a execução anterior em
+    `*.previous.log`).
+  - Se já houver um core ou um BFF respondendo (subidos à mão, desenvolvendo), o app usa esses e
+    não os encerra.
+  - Na primeira vez, o Windows pergunta se o Java pode usar a rede: permita em redes privadas, para
+    o tablet alcançar o BFF.
+  - Com a variável de repositório `WALLET_BFF_URL` definida no GitHub (o BFF no servidor), o build
+    aponta para ela.
 - Para rodar com `flutter run -d windows` é preciso o Visual Studio Community (2022 ou 2026) com a carga
   "Desenvolvimento para desktop com C++" (só o compilador é usado).
 

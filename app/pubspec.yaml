@@ -50,6 +50,9 @@ dependencies:
   screen_retriever: ^0.2.2
   tray_manager: ^0.7.0
   win32_registry: ^3.0.3
+  # The Windows app ties the servers it starts to a job object (lib/core/desktop/windows_process_job.dart).
+  win32: ^6.4.0
+  ffi: ^2.2.0
   crypto: ^3.0.7
   webview_flutter: ^4.14.1
   url_launcher: ^6.3.3

@@ -57,9 +57,11 @@ class AppDependencies {
     final client = api ?? ApiClient.create(baseUrl: server?.current);
     // A new address on the login screen applies to the next request, without a restart.
     server?.addListener(() => client.dio.options.baseUrl = server.current);
+    final servers = desktop?.servers;
     final session = SessionController(
       api: SessionApi(client),
       store: store ?? (kIsWeb ? const CookieSessionStore() : SecureSessionStore()),
+      beforeRestore: servers?.ensureRunning,
     );
     client.dio.interceptors.add(AuthInterceptor(session, client.dio));
     return AppDependencies._(client, session, withAppLock ? AppLock(session: session) : null,
@@ -95,6 +97,7 @@ class AppDependencies {
         ChangeNotifierProvider.value(value: theme),
         ChangeNotifierProvider<AppLock?>.value(value: appLock),
         ChangeNotifierProvider<DesktopSettings?>.value(value: desktop?.settings),
+        ChangeNotifierProvider<ServerHost?>.value(value: desktop?.servers),
         ChangeNotifierProvider<Updater?>.value(value: updater),
         ChangeNotifierProvider<ServerAddress?>.value(value: server),
         Provider(create: (_) => HomeApi(api)),

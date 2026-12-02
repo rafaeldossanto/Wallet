@@ -92,6 +92,18 @@ Pedido do Rafael: além do navegador, um app instalável como o Steam ou o Disco
 projeto Flutter e o mesmo código Dart; o Flutter gera o executável nativo a partir de
 `app/windows/` (a casca em C++ que ele cria, como o Kotlin do Android e o Swift do iOS).
 
+- **Servidores (desde 2026-12-02):** a pedido do Rafael, o app abre sem ninguém ter subido o
+  core e o BFF antes, e sem nada iniciando com o Windows. O instalador leva os dois jars e um Java 25
+  feito com `jlink` (com arquivo CDS, para subir mais rápido) em `{app}\server`.
+  `LocalServers` (`lib/core/desktop/local_servers.dart`) inicia os dois com `javaw` (sem console),
+  em paralelo, e espera o `/livez` de cada um; o `restore()` da sessão espera isso, e a abertura
+  mostra "Iniciando o Wallet…". Um servidor que já responde é usado como está e nunca encerrado.
+  Sem `WALLET_DATA_KEY` o core não sobe: a chave de mentira que ele inventaria some ao fechar, e o
+  que fosse gravado ficaria ilegível na próxima abertura. Se um servidor para ao subir ou não
+  responde em 2 minutos, a abertura diz qual e onde está o log. Sair encerra os dois antes do
+  instalador de uma atualização trocar os arquivos; um job object do Windows
+  (`windows_process_job.dart`, com `KILL_ON_JOB_CLOSE`) os encerra também se o app travar. O
+  instalador da atualização fica fora do job, porque precisa sobreviver ao app.
 - **Sessão:** como no celular. O refresh token vai no corpo (`X-Wallet-Client: desktop`) e fica
   no cofre do Windows (`flutter_secure_storage`, cifrado com a conta do usuário).
 - **Bloqueio:** depois de 5 minutos minimizado, pede o Windows Hello (PIN, rosto ou digital),

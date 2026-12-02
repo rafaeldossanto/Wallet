@@ -36,8 +36,10 @@ UninstallDisplayName=Wallet
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
-; An open Wallet is closed before its files are replaced, and opened again afterwards.
+; An open Wallet is closed before its files are replaced, and opened again afterwards. The servers it
+; started (server\runtime\bin\javaw.exe, holding the jars) are closed too.
 CloseApplications=yes
+CloseApplicationsFilter=*.exe,*.dll,*.jar,*.jsa
 RestartApplications=yes
 
 [Languages]
@@ -48,12 +50,14 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 ; The executable, the Flutter engine, the app's data and the Visual C++ runtime the workflow
-; copies next to them, so nothing else needs installing.
+; copies next to them, so nothing else needs installing. server\ has the core, the BFF and the Java
+; runtime they run on: the app starts them when it opens.
 Source: "{#BuildDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
 ; Files of an older version that a newer one no longer ships.
 Type: filesandordirs; Name: "{app}\data"
+Type: filesandordirs; Name: "{app}\server"
 
 [Icons]
 Name: "{autoprograms}\Wallet"; Filename: "{app}\Wallet.exe"
@@ -68,8 +72,9 @@ Filename: "{app}\Wallet.exe"; Parameters: "--updated"; Flags: nowait; Check: Wiz
 Filename: "{app}\Wallet.exe"; Parameters: "--hidden --updated"; Flags: nowait; Check: WizardSilent and RelaunchIs('tray')
 
 [UninstallDelete]
-; Installers the updater downloaded.
+; Installers the updater downloaded, and the servers' logs.
 Type: filesandordirs; Name: "{localappdata}\Wallet\updates"
+Type: filesandordirs; Name: "{localappdata}\Wallet\logs"
 
 [Code]
 function RelaunchIs(Value: String): Boolean;
