@@ -26,6 +26,21 @@ public class UserMapper {
                 .build();
     }
 
+    /**
+     * The owner of the personal mode, for the insert: confirmed, and with no accepted terms. The hash
+     * is of random bytes nobody keeps, so the password sign-in can never match it.
+     */
+    public User toOwner(String email, String unusablePasswordHash, String displayName, Instant now) {
+        return User.builder()
+                .id(UUID.randomUUID())
+                .email(email)
+                .passwordHash(unusablePasswordHash)
+                .displayName(displayName)
+                .emailConfirmedAt(now)
+                .createdAt(now)
+                .build();
+    }
+
     /** What other modules may know of the user: no hash, no secret. */
     public UserProfile toProfile(User user) {
         return new UserProfile(user.getId(), user.getEmail(), user.getDisplayName(), user.getCreatedAt(),

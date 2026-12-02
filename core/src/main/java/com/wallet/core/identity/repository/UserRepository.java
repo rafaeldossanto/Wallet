@@ -57,6 +57,21 @@ public interface UserRepository extends JpaRepository<User, UUID> {
                                   @Param("passwordHash") String passwordHash, @Param("displayName") String displayName,
                                   @Param("termsVersion") String termsVersion, @Param("createdAt") Instant createdAt);
 
+    /**
+     * The owner of the personal mode, confirmed from the start and with no accepted terms (none was
+     * accepted by anyone): 0 when the e-mail already has an account, and no exception, so two first
+     * calls at once leave one user.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            insert into users (id, email, password_hash, display_name, email_confirmed_at, created_at)
+            values (:id, :email, :passwordHash, :displayName, :createdAt, :createdAt)
+            on conflict (email) do nothing
+            """, nativeQuery = true)
+    int insertConfirmedIfAbsent(@Param("id") UUID id, @Param("email") String email,
+                                @Param("passwordHash") String passwordHash, @Param("displayName") String displayName,
+                                @Param("createdAt") Instant createdAt);
+
     /** Compare-and-set: a TOTP code counts once, even when two requests bring it together. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""

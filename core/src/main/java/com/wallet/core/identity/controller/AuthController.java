@@ -12,6 +12,7 @@ import com.wallet.core.identity.dto.TokenResponse;
 import com.wallet.core.identity.service.AuthService;
 import com.wallet.core.identity.service.EmailConfirmationService;
 import com.wallet.core.identity.service.PasswordService;
+import com.wallet.core.identity.service.PersonalModeService;
 import com.wallet.core.identity.service.RegistrationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class AuthController {
     private final RegistrationService registrationService;
     private final EmailConfirmationService emailConfirmationService;
     private final PasswordService passwordService;
+    private final PersonalModeService personalModeService;
 
     /** 202 with no body for every e-mail: the answer never tells whether the e-mail had an account. */
     @PostMapping("/register")
@@ -59,6 +61,15 @@ public class AuthController {
     public TokenResponse login(@RequestHeader(name = ClientAddress.HEADER, required = false) String clientAddress,
                                @Valid @RequestBody LoginRequest request) {
         return authService.login(request, ClientAddress.of(clientAddress));
+    }
+
+    /**
+     * The personal mode's sign-in: no body, no password. The BFF only calls it for a request from the
+     * machine itself; the answer has the access token only (no refresh token).
+     */
+    @PostMapping("/personal")
+    public TokenResponse personal(@RequestHeader(name = ClientAddress.HEADER, required = false) String clientAddress) {
+        return personalModeService.signIn(ClientAddress.of(clientAddress));
     }
 
     @PostMapping("/refresh")

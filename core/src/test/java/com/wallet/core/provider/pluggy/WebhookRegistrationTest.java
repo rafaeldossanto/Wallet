@@ -4,6 +4,7 @@ import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import com.wallet.core.MutableClock;
 import com.wallet.core.provider.config.ProviderWebhookProperties;
 import com.wallet.core.provider.service.WebhookRegistration;
+import com.wallet.core.shared.security.PersonalModeProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -136,7 +137,22 @@ class WebhookRegistrationTest {
                 .formatted(id, event, url);
     }
 
+    /** Registering publishes an address at Pluggy; the personal mode keeps everything on the machine. */
+    @Test
+    void thePersonalModeDoesNotRegisterAndCallsNothing() {
+        assertThatThrownBy(() -> registration(SECRET, "https://wallet.example.com", false, true).register())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("personal mode does not register webhooks")
+                .hasMessageContaining("WALLET_PERSONAL_MODE");
+        pluggy.verify(0, postRequestedFor(urlEqualTo("/auth")));
+        pluggy.verify(0, postRequestedFor(urlEqualTo("/webhooks")));
+    }
+
     private WebhookRegistration registration(String secret, String baseUrl, boolean production) {
+        return registration(secret, baseUrl, production, false);
+    }
+
+    private WebhookRegistration registration(String secret, String baseUrl, boolean production, boolean personalMode) {
         PluggyProperties pluggyProperties = new PluggyProperties(
                 pluggy.baseUrl(), "client-id", "client-secret", Duration.ofSeconds(10), Duration.ofHours(2));
         RestClient restClient = PluggyConfig.restClient(RestClient.builder(), pluggyProperties);
@@ -146,6 +162,7 @@ class WebhookRegistrationTest {
         if (production) {
             environment.setActiveProfiles("prod");
         }
-        return new WebhookRegistration(provider, new ProviderWebhookProperties(true, secret, baseUrl), environment);
+        return new WebhookRegistration(provider, new ProviderWebhookProperties(true, secret, baseUrl),
+                new PersonalModeProperties(personalMode, "Rafael"), environment);
     }
 }

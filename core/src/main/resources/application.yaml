@@ -46,6 +46,14 @@ server:
     max-swallow-size: ${wallet.http.max-body-size}
 
 wallet:
+  personal-mode:
+    # The Wallet of one person on their own machine: it opens without sign-up or sign-in, as the owner
+    # of the only account (created on the first start), and the BFF answers only the machine itself
+    # and the local network. On by default; with SPRING_PROFILES_ACTIVE=prod it must be false
+    # (WALLET_PERSONAL_MODE=false) or the boot fails. Same key in the BFF.
+    enabled: ${WALLET_PERSONAL_MODE:true}
+    # The name of the owner account created by the first sign-in.
+    owner-name: ${WALLET_OWNER_NAME:Rafael}
   bulkhead:
     # The expensive kinds of request, and how many run at once: in all (max-concurrent) and per
     # user (max-per-user). Past either the core answers at once, 429 rate_limit.exceeded for the
