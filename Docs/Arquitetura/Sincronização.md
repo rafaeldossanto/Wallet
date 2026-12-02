@@ -63,8 +63,9 @@ Cada sincronização é uma rodada de chamadas à Pluggy, na mesma apiKey de tod
    > e usa o código COMPE no começo de `bankData.transferNumber` (`237/1234/...`) para trocar
    > o nome e o logo da conexão (`MeuPluggyInstitutions`). Os códigos 102 e 348 são da XP;
    > se alguma conta do item tem "Rico" no nome, é a Rico Investimentos. Código desconhecido ou
-   > falha na leitura das contas: fica o nome e o logo do conector. Como o passo 5 regrava nome
-   > e logo a cada sincronização, as conexões antigas se corrigem sozinhas.
+   > falha na leitura das contas: fica o nome e o logo do conector. O passo 5 regrava nome
+   > e logo; a rodada que lê o item e sai sem escrever (`sync.nothing_new`, `provider.updating`)
+   > grava só os dois campos, se mudaram. Assim as conexões antigas se corrigem sozinhas.
 3. **Compara a data de atualização** do item com `provider_updated_at`. Sem novidade
    num gatilho agendado, termina como `SKIPPED sync.nothing_new`.
 4. **Lê tudo do provedor, fora de transação:**
