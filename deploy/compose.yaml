@@ -56,6 +56,9 @@ services:
       JAVA_TOOL_OPTIONS: -XX:+ExitOnOutOfMemoryError ${CORE_JAVA_OPTS:--Xmx512m}
       # Listens on all interfaces of the internal network, so the gateway key must be strong.
       WALLET_CORE_ADDRESS: 0.0.0.0
+      # A server is not the owner's machine: the personal mode (sign-in with no password) is off, and with
+      # the prod profile the core does not start with it on.
+      WALLET_PERSONAL_MODE: "false"
       WALLET_GATEWAY_KEY: ${WALLET_GATEWAY_KEY:-}
       WALLET_MAX_BODY_SIZE: ${WALLET_MAX_BODY_SIZE:-256KB}
       WALLET_DB_URL: jdbc:postgresql://postgres:5432/wallet
@@ -115,6 +118,8 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       JAVA_TOOL_OPTIONS: -XX:+ExitOnOutOfMemoryError ${BFF_JAVA_OPTS:--Xmx256m}
       WALLET_CORE_URL: http://core:8081
+      # Off for the same reason (the BFF does not start with it on under prod, nor behind trusted proxies).
+      WALLET_PERSONAL_MODE: "false"
       WALLET_GATEWAY_KEY: ${WALLET_GATEWAY_KEY:-}
       WALLET_MAX_BODY_SIZE: ${WALLET_MAX_BODY_SIZE:-256KB}
       # The app and the landing page, as the browser sends them in Origin.
