@@ -10,6 +10,7 @@ import '../../../core/session/session_controller.dart';
 import '../../../core/state/loadable.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/limit_bar.dart';
 import '../../../core/widgets/loadable_view.dart';
 import '../../../core/widgets/theme_toggle.dart';
 import '../../calendar/data/calendar_api.dart';
@@ -291,12 +292,9 @@ class _LeftoverCard extends StatelessWidget {
               MoneyText(value.totals.leftover, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 12),
               PlanBar(slices: planSlices(value, context), track: theme.colorScheme.surfaceContainerHighest, height: 10),
-              const SizedBox(height: 8),
-              Text(
-                l10n.overviewLeftoverDetail(
-                    value.totals.salary.format(), value.totals.bills.format(), value.totals.fixedExpenses.format()),
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
+              const SizedBox(height: 10),
+              // Each slice named with a dot of its color, as in the planning.
+              PlanLegend(slices: planSlices(value, context), textColor: theme.colorScheme.onSurfaceVariant),
               if (value.salary.predicted)
                 Text(l10n.overviewLeftoverPredicted,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -407,7 +405,7 @@ class _CardSummary extends StatelessWidget {
           if (bill != null) Text(l10n.billDue(bill.dueDate), style: theme.textTheme.bodySmall),
           if (used != null) ...[
             const SizedBox(height: 8),
-            LinearProgressIndicator(value: used, borderRadius: BorderRadius.circular(4)),
+            LimitBar(used: used, height: 6),
             const SizedBox(height: 4),
             Text(l10n.cardAvailable(card.availableCredit!.format(), card.creditLimit!.format()),
                 style: theme.textTheme.bodySmall),

@@ -325,8 +325,14 @@ o app não faz conta com dinheiro, só lê os totais.
   Um `FixedExpenseSuggestionsController` próprio, só na tela de planejamento (a visão geral não
   busca sugestões); salvar um gasto fixo toca o `DataChanges`, que recarrega as sugestões e tira
   a que acabou de virar gasto fixo. Dispensar não mexe no plano.
-- **Visão geral:** o cartão **Sobra do mês** com a sobra do mês corrente, a mesma barra, a linha
-  "Salário · faturas · fixos" e "Ver planejamento".
+- **Visão geral:** o cartão **Sobra do mês** com a sobra do mês corrente, a mesma barra e a mesma
+  legenda do Planejamento (cada fatura, os gastos fixos e a sobra, com uma bolinha da cor do seu
+  pedaço, desde 2026-12-02, a pedido do Rafael: só o texto não dizia qual pedaço era qual) e "Ver
+  planejamento".
+- **Limite dos cartões** (tela Cartões e cartão "Cartões" da visão geral): o `LimitBar`
+  (`lib/core/widgets/limit_bar.dart`), com o usado em azul sobre um fundo cinza neutro e o
+  percentual ("15% usado") acima, à direita. Antes o fundo era o verde-limão do tema. Uso acima de
+  zero mostra pelo menos 1%.
 - Mudar um gasto fixo ou o salário toca o `DataChanges`, e a tela e o cartão da visão geral
   buscam os números novos (o BFF já descartou o cache do planejamento).
 - A partir de 900 px de conteúdo, salário e gastos fixos à esquerda e as faturas à direita.

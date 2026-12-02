@@ -126,7 +126,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sobra do mês'), findsOneWidget);
       expect(find.text('R\$ 707,60'), findsOneWidget);
-      expect(find.text('Salário R\$ 3.100,00 · faturas R\$ 742,40 · fixos R\$ 1.650,00'), findsOneWidget);
+      // Each slice of the bar is named with a dot of its color, as in the planning (R$ and the
+      // amount are joined by a no-break space, as the money format writes them).
+      for (final item in ['Banco Demo R\$\u00a0512,40', 'Nubank R\$\u00a0230,00', 'Gastos fixos R\$\u00a01.650,00',
+        'Sobra R\$\u00a0707,60']) {
+        expect(find.text(item), findsOneWidget);
+      }
+      // The card of Fixtures.home uses R\$ 1.243,22 of R\$ 12.000,00.
+      await tester.scrollUntilVisible(find.text('10% usado'), 300);
+      expect(find.text('10% usado'), findsOneWidget);
       expect(find.text('Com o salário previsto.'), findsOneWidget);
 
       await tester.tap(find.text('Ver planejamento'));
