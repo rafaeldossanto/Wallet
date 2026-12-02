@@ -105,7 +105,7 @@ jobs:
               apps: [{
                 name: "Wallet",
                 bundleIdentifier: "com.wallet.wallet",
-                developerName: "Rafael Santos",
+                developerName: "rafaeldossanto",
                 subtitle: "Suas finanças pelo Open Finance.",
                 localizedDescription: "Contas, cartões e investimentos de todos os seus bancos num lugar só.",
                 iconURL: $icon,

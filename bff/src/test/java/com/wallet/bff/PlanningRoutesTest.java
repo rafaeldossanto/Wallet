@@ -72,13 +72,13 @@ class PlanningRoutesTest extends BffTestSupport {
         stubPlan("2026-10");
         stubPlan("2026-11");
         stubConnections("ACTIVE", "2026-10-01T09:00:00Z");
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        plan(rafael, "2026-10");
-        plan(rafael, "2026-10");
+        plan(ana, "2026-10");
+        plan(ana, "2026-10");
         CORE.verify(1, monthRequested("2026-10"));
 
-        plan(rafael, "2026-11");
+        plan(ana, "2026-11");
         plan(bearer(UUID.randomUUID()), "2026-10");
         CORE.verify(2, monthRequested("2026-10"));
         CORE.verify(1, monthRequested("2026-11"));
@@ -94,34 +94,34 @@ class PlanningRoutesTest extends BffTestSupport {
         CORE.stubFor(WireMock.put(urlEqualTo("/internal/planning/fixed-expenses/" + EXPENSE_ID)).willReturn(okJson(EXPENSE_JSON)));
         CORE.stubFor(WireMock.delete(urlEqualTo("/internal/planning/fixed-expenses/" + EXPENSE_ID))
                 .willReturn(aResponse().withStatus(204)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        plan(rafael, "2026-10");
-        plan(rafael, "2026-11");
-        mockMvc.perform(post("/api/planning/fixed-expenses").header(HttpHeaders.AUTHORIZATION, rafael)
+        plan(ana, "2026-10");
+        plan(ana, "2026-11");
+        mockMvc.perform(post("/api/planning/fixed-expenses").header(HttpHeaders.AUTHORIZATION, ana)
                         .contentType(MediaType.APPLICATION_JSON).content(EXPENSE_BODY))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(EXPENSE_ID))
                 .andExpect(jsonPath("$.amount").value("450.00"));
-        plan(rafael, "2026-10");
-        plan(rafael, "2026-11");
+        plan(ana, "2026-10");
+        plan(ana, "2026-11");
         CORE.verify(2, monthRequested("2026-10"));
         CORE.verify(2, monthRequested("2026-11"));
 
-        mockMvc.perform(put("/api/planning/fixed-expenses/" + EXPENSE_ID).header(HttpHeaders.AUTHORIZATION, rafael)
+        mockMvc.perform(put("/api/planning/fixed-expenses/" + EXPENSE_ID).header(HttpHeaders.AUTHORIZATION, ana)
                         .contentType(MediaType.APPLICATION_JSON).content(EXPENSE_BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dayOfMonth").value(10));
-        plan(rafael, "2026-10");
+        plan(ana, "2026-10");
         CORE.verify(3, monthRequested("2026-10"));
 
-        mockMvc.perform(delete("/api/planning/fixed-expenses/" + EXPENSE_ID).header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(delete("/api/planning/fixed-expenses/" + EXPENSE_ID).header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isNoContent());
-        plan(rafael, "2026-10");
+        plan(ana, "2026-10");
         CORE.verify(4, monthRequested("2026-10"));
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/planning/fixed-expenses"))
-                .withHeader(HttpHeaders.AUTHORIZATION, equalTo(rafael))
+                .withHeader(HttpHeaders.AUTHORIZATION, equalTo(ana))
                 .withRequestBody(equalToJson(EXPENSE_BODY)));
         CORE.verify(putRequestedFor(urlEqualTo("/internal/planning/fixed-expenses/" + EXPENSE_ID))
                 .withRequestBody(equalToJson(EXPENSE_BODY)));
@@ -134,17 +134,17 @@ class PlanningRoutesTest extends BffTestSupport {
         stubConnections("ACTIVE", "2026-10-01T09:00:00Z");
         CORE.stubFor(WireMock.put(urlEqualTo("/internal/planning/expected-salary")).willReturn(okJson("{\"amount\":\"3400.00\"}")));
         CORE.stubFor(WireMock.delete(urlEqualTo("/internal/planning/expected-salary")).willReturn(aResponse().withStatus(204)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        plan(rafael, "2026-11");
-        mockMvc.perform(put("/api/planning/expected-salary").header(HttpHeaders.AUTHORIZATION, rafael)
+        plan(ana, "2026-11");
+        mockMvc.perform(put("/api/planning/expected-salary").header(HttpHeaders.AUTHORIZATION, ana)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"amount\":\"3400.00\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.amount").value("3400.00"));
-        plan(rafael, "2026-11");
-        mockMvc.perform(delete("/api/planning/expected-salary").header(HttpHeaders.AUTHORIZATION, rafael))
+        plan(ana, "2026-11");
+        mockMvc.perform(delete("/api/planning/expected-salary").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isNoContent());
-        plan(rafael, "2026-11");
+        plan(ana, "2026-11");
 
         CORE.verify(3, monthRequested("2026-11"));
         CORE.verify(putRequestedFor(urlEqualTo("/internal/planning/expected-salary"))
@@ -156,14 +156,14 @@ class PlanningRoutesTest extends BffTestSupport {
     void aSyncThatLandsDropsTheCachedPlan() throws Exception {
         stubPlan("2026-10");
         stubConnections("ACTIVE", "2026-10-01T09:00:00Z");
-        String rafael = bearer(UUID.randomUUID());
-        plan(rafael, "2026-10");
-        plan(rafael, "2026-10");
+        String ana = bearer(UUID.randomUUID());
+        plan(ana, "2026-10");
+        plan(ana, "2026-10");
         CORE.verify(1, monthRequested("2026-10"));
 
         stubConnections("ACTIVE", "2026-10-01T15:00:00Z");
-        mockMvc.perform(get("/api/connections").header(HttpHeaders.AUTHORIZATION, rafael)).andExpect(status().isOk());
-        plan(rafael, "2026-10");
+        mockMvc.perform(get("/api/connections").header(HttpHeaders.AUTHORIZATION, ana)).andExpect(status().isOk());
+        plan(ana, "2026-10");
 
         CORE.verify(2, monthRequested("2026-10"));
     }
@@ -172,10 +172,10 @@ class PlanningRoutesTest extends BffTestSupport {
     void aPlanComposedDuringASyncIsNotKept() throws Exception {
         stubPlan("2026-10");
         stubConnections("SYNCING", "2026-10-01T09:00:00Z");
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        plan(rafael, "2026-10");
-        plan(rafael, "2026-10");
+        plan(ana, "2026-10");
+        plan(ana, "2026-10");
 
         CORE.verify(2, monthRequested("2026-10"));
     }
@@ -184,13 +184,13 @@ class PlanningRoutesTest extends BffTestSupport {
     void withoutTheNamesThePlanStillComesBackButIsNotKept() throws Exception {
         stubPlan("2026-10");
         CORE.stubFor(WireMock.get(urlEqualTo("/internal/connections")).willReturn(aResponse().withStatus(500)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        mockMvc.perform(get("/api/planning").queryParam("month", "2026-10").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/planning").queryParam("month", "2026-10").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.bills[0].cardName").value("Cartão"))
                 .andExpect(jsonPath("$.bills[0].institutionName").value(nullValue()));
-        plan(rafael, "2026-10");
+        plan(ana, "2026-10");
 
         CORE.verify(2, monthRequested("2026-10"));
     }
@@ -207,16 +207,16 @@ class PlanningRoutesTest extends BffTestSupport {
         CORE.stubFor(WireMock.delete(urlEqualTo("/internal/planning/fixed-expenses/" + EXPENSE_ID)).willReturn(aResponse()
                 .withStatus(404).withHeader("Content-Type", "application/json")
                 .withBody("{\"code\":\"planning.fixed_expense_not_found\",\"message\":\"No such fixed expense\"}")));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        mockMvc.perform(get("/api/planning").queryParam("month", "2026-10").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/planning").queryParam("month", "2026-10").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("request.invalid_parameter"));
-        mockMvc.perform(post("/api/planning/fixed-expenses").header(HttpHeaders.AUTHORIZATION, rafael)
+        mockMvc.perform(post("/api/planning/fixed-expenses").header(HttpHeaders.AUTHORIZATION, ana)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\",\"amount\":\"-1\",\"dayOfMonth\":40}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation.failed"));
-        mockMvc.perform(delete("/api/planning/fixed-expenses/" + EXPENSE_ID).header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(delete("/api/planning/fixed-expenses/" + EXPENSE_ID).header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("planning.fixed_expense_not_found"));
     }
@@ -244,9 +244,9 @@ class PlanningRoutesTest extends BffTestSupport {
                 [{"id":"%s","name":"Condominio Edificio Sol","amount":"690.00","dayOfMonth":9,"category":"Housing",
                   "months":4,"lastDate":"2026-10-09"}]
                 """.formatted(SUGGESTION_ID))));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        mockMvc.perform(get("/api/planning/fixed-expense-suggestions").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/planning/fixed-expense-suggestions").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(SUGGESTION_ID))
@@ -256,10 +256,10 @@ class PlanningRoutesTest extends BffTestSupport {
                 .andExpect(jsonPath("$[0].category").value("Housing"))
                 .andExpect(jsonPath("$[0].months").value(4))
                 .andExpect(jsonPath("$[0].lastDate").value("2026-10-09"));
-        mockMvc.perform(get("/api/planning/fixed-expense-suggestions").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/planning/fixed-expense-suggestions").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isOk());
 
-        CORE.verify(2, getRequestedFor(urlEqualTo(SUGGESTIONS_PATH)).withHeader(HttpHeaders.AUTHORIZATION, equalTo(rafael)));
+        CORE.verify(2, getRequestedFor(urlEqualTo(SUGGESTIONS_PATH)).withHeader(HttpHeaders.AUTHORIZATION, equalTo(ana)));
         mockMvc.perform(get("/api/planning/fixed-expense-suggestions")).andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/planning/fixed-expense-suggestions/" + SUGGESTION_ID)).andExpect(status().isUnauthorized());
         CORE.verify(2, getRequestedFor(urlEqualTo(SUGGESTIONS_PATH)));
@@ -272,16 +272,16 @@ class PlanningRoutesTest extends BffTestSupport {
         stubPlan("2026-10");
         stubConnections("ACTIVE", "2026-10-01T09:00:00Z");
         CORE.stubFor(WireMock.delete(urlEqualTo(SUGGESTIONS_PATH + "/" + SUGGESTION_ID)).willReturn(aResponse().withStatus(204)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        plan(rafael, "2026-10");
-        mockMvc.perform(delete("/api/planning/fixed-expense-suggestions/" + SUGGESTION_ID).header(HttpHeaders.AUTHORIZATION, rafael))
+        plan(ana, "2026-10");
+        mockMvc.perform(delete("/api/planning/fixed-expense-suggestions/" + SUGGESTION_ID).header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isNoContent());
-        plan(rafael, "2026-10");
+        plan(ana, "2026-10");
 
         CORE.verify(1, monthRequested("2026-10"));
         CORE.verify(deleteRequestedFor(urlEqualTo(SUGGESTIONS_PATH + "/" + SUGGESTION_ID))
-                .withHeader(HttpHeaders.AUTHORIZATION, equalTo(rafael)));
+                .withHeader(HttpHeaders.AUTHORIZATION, equalTo(ana)));
     }
 
     /** The BFF does not judge the id: the core does, and an id with URL characters travels encoded. */
@@ -290,9 +290,9 @@ class PlanningRoutesTest extends BffTestSupport {
         CORE.stubFor(WireMock.delete(urlPathMatching(SUGGESTIONS_PATH + "/.*")).willReturn(aResponse()
                 .withStatus(404).withHeader("Content-Type", "application/json")
                 .withBody("{\"code\":\"planning.fixed_expense_suggestion_not_found\",\"message\":\"No such fixed expense suggestion\"}")));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        mockMvc.perform(delete("/api/planning/fixed-expense-suggestions/{id}", "a b?c").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(delete("/api/planning/fixed-expense-suggestions/{id}", "a b?c").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("planning.fixed_expense_suggestion_not_found"));
 

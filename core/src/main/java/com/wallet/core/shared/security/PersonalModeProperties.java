@@ -20,7 +20,7 @@ public record PersonalModeProperties(
         @DefaultValue("true") boolean enabled,
         @DefaultValue(DEFAULT_OWNER_NAME) String ownerName) {
 
-    public static final String DEFAULT_OWNER_NAME = "Rafael";
+    public static final String DEFAULT_OWNER_NAME = "Você";
 
     public PersonalModeProperties {
         ownerName = hasText(ownerName) ? ownerName.strip() : DEFAULT_OWNER_NAME;

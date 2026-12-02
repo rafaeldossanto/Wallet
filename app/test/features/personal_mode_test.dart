@@ -42,7 +42,7 @@ void main() {
 
       await open(tester);
 
-      expect(find.text('Olá, Rafael!'), findsOneWidget);
+      expect(find.text('Olá, Ana!'), findsOneWidget);
       expect(find.text('Entrar'), findsNothing);
       expect(find.text('Atualizamos os Termos de Uso e a Política de Privacidade'), findsNothing);
       expect(bff.calls('POST', '/api/auth/login'), isEmpty);
@@ -65,7 +65,7 @@ void main() {
 
       await open(tester, storedRefreshToken: 'refresh-1');
 
-      expect(find.text('Olá, Rafael!'), findsOneWidget);
+      expect(find.text('Olá, Ana!'), findsOneWidget);
     });
 
     testWidgets('a database with the wrong number of accounts says so on the splash', (tester) async {
@@ -141,7 +141,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(bff.calls('POST', '/api/auth/personal'), hasLength(2));
-      expect(find.text('Olá, Rafael!'), findsOneWidget);
+      expect(find.text('Olá, Ana!'), findsOneWidget);
       expect(find.text('Este aparelho ainda não tem acesso'), findsNothing);
     });
 
@@ -172,7 +172,7 @@ void main() {
 
       await openSettings(tester);
 
-      expect(find.text('Rafael'), findsWidgets);
+      expect(find.text('Ana'), findsWidgets);
       expect(find.text('Alterar o nome'), findsOneWidget);
       expect(find.text('Aparência'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Seus dados'), 200);
@@ -201,7 +201,7 @@ void main() {
 
       await openSettings(tester);
 
-      expect(find.text('rafael@example.com'), findsOneWidget);
+      expect(find.text('ana@example.com'), findsOneWidget);
       expect(find.text('Trocar senha'), findsOneWidget);
       expect(find.text('Verificação em duas etapas'), findsOneWidget);
       expect(find.text('Sair'), findsOneWidget);

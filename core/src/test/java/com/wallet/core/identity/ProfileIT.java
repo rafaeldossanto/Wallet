@@ -54,11 +54,11 @@ class ProfileIT {
 
     @Test
     void renamesTheAccount() throws Exception {
-        rename("  Rafael Santos ")
+        rename("  Ana Souza ")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.displayName").value("Rafael Santos"));
+                .andExpect(jsonPath("$.displayName").value("Ana Souza"));
 
-        identity.me(accessToken).andExpect(jsonPath("$.displayName").value("Rafael Santos"));
+        identity.me(accessToken).andExpect(jsonPath("$.displayName").value("Ana Souza"));
     }
 
     @Test

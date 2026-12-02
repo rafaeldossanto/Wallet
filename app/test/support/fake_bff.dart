@@ -50,8 +50,8 @@ class FakeBff implements HttpClientAdapter {
     });
     json('GET', '/api/me', {
       'id': '6f1c2a9e-0000-4000-8000-000000000099',
-      'email': 'rafael@example.com',
-      'displayName': 'Rafael Santos',
+      'email': 'ana@example.com',
+      'displayName': 'Ana Souza',
       'createdAt': '2026-09-01T12:00:00Z',
     });
   }
@@ -62,7 +62,7 @@ class FakeBff implements HttpClientAdapter {
     json('GET', '/api/me', {
       'id': '6f1c2a9e-0000-4000-8000-000000000099',
       'email': 'dono@wallet.local',
-      'displayName': 'Rafael',
+      'displayName': 'Ana',
       'createdAt': '2026-09-01T12:00:00Z',
       // What the core says about an owner who accepted nothing: the app must not ask in this mode.
       'termsAcceptanceRequired': true,

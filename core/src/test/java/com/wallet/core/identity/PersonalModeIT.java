@@ -107,7 +107,7 @@ class PersonalModeIT {
     @Test
     void withOneUserItIsTheOwnerEvenAnOlderAccount() throws Exception {
         UUID existing = UUID.randomUUID();
-        jdbc.update(INSERT_USER, existing, "rafael@example.com");
+        jdbc.update(INSERT_USER, existing, "ana@example.com");
 
         String first = personal().andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         personal().andExpect(status().isOk());

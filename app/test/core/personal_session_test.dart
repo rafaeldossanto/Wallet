@@ -34,7 +34,7 @@ void main() {
       expect(session.status, SessionStatus.signedIn);
       expect(session.isPersonal, isTrue);
       expect(session.accessToken, 'access-personal');
-      expect(session.user!.displayName, 'Rafael');
+      expect(session.user!.displayName, 'Ana');
       expect(store.token, isNull, reason: 'the old one is erased and none is stored');
       expect(bff.calls('POST', '/api/auth/refresh'), isEmpty);
       expect(bff.calls('POST', '/api/auth/login'), isEmpty);

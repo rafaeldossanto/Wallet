@@ -10,9 +10,9 @@ class WaitlistEmailsTest {
 
     @Test
     void theConfirmationCarriesTheLinkTheValidityAndTheWayOut() {
-        OutgoingEmail email = WaitlistEmails.confirmation("rafael@example.com", "https://wallet.test/waitlist/confirm#token=abc");
+        OutgoingEmail email = WaitlistEmails.confirmation("ana@example.com", "https://wallet.test/waitlist/confirm#token=abc");
 
-        assertThat(email.to()).isEqualTo("rafael@example.com");
+        assertThat(email.to()).isEqualTo("ana@example.com");
         assertThat(email.subject()).isEqualTo("Confirme seu e-mail na lista do Wallet");
         assertThat(email.kind()).isEqualTo("waitlist-confirmation");
         assertThat(email.text()).contains("https://wallet.test/waitlist/confirm#token=abc")
@@ -22,7 +22,7 @@ class WaitlistEmailsTest {
 
     @Test
     void theWelcomeLeavesTheUnsubscribeLinkToTheFooterAndTheHeaders() {
-        OutgoingEmail email = WaitlistEmails.welcome("rafael@example.com", "https://wallet.test/waitlist/unsubscribe?token=abc");
+        OutgoingEmail email = WaitlistEmails.welcome("ana@example.com", "https://wallet.test/waitlist/unsubscribe?token=abc");
 
         assertThat(email.subject()).isEqualTo("Você está na lista do Wallet");
         assertThat(email.kind()).isEqualTo("waitlist-welcome");
@@ -31,7 +31,7 @@ class WaitlistEmailsTest {
 
     @Test
     void theAnnouncementIsTheFileAsWrittenWithTheRecipientsOwnUnsubscribeLink() {
-        OutgoingEmail email = WaitlistEmails.announcement("rafael@example.com",
+        OutgoingEmail email = WaitlistEmails.announcement("ana@example.com",
                 new AnnouncementMessage("O Wallet abriu", "Já dá para entrar."), "https://wallet.test/waitlist/unsubscribe?token=abc");
 
         assertThat(email.subject()).isEqualTo("O Wallet abriu");

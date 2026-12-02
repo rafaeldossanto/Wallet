@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class BffEdgeTest extends BffTestSupport {
 
     private static final String USER_JSON =
-            "{\"id\":\"%s\",\"email\":\"rafael@example.com\",\"displayName\":\"Rafael\",\"createdAt\":\"2026-10-01T12:00:00Z\"}";
+            "{\"id\":\"%s\",\"email\":\"ana@example.com\",\"displayName\":\"Ana\",\"createdAt\":\"2026-10-01T12:00:00Z\"}";
 
     @Test
     void onlyTheLivenessProbeIsPublic() throws Exception {
@@ -65,7 +65,7 @@ class BffEdgeTest extends BffTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Trace-Id", "trace-123"))
                 .andExpect(jsonPath("$.id").value(userId.toString()))
-                .andExpect(jsonPath("$.email").value("rafael@example.com"));
+                .andExpect(jsonPath("$.email").value("ana@example.com"));
 
         CORE.verify(getRequestedFor(urlEqualTo("/internal/me"))
                 .withHeader(HttpHeaders.AUTHORIZATION, equalTo("Bearer " + token))

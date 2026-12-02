@@ -29,8 +29,8 @@ void main() {
 
   Map<String, Object?> me({String? pendingEmail, bool twoFactorEnabled = false}) => {
         'id': '6f1c2a9e-0000-4000-8000-000000000099',
-        'email': 'rafael@example.com',
-        'displayName': 'Rafael Santos',
+        'email': 'ana@example.com',
+        'displayName': 'Ana Souza',
         'createdAt': '2026-09-01T12:00:00Z',
         'pendingEmail': pendingEmail,
         'twoFactorEnabled': twoFactorEnabled,
@@ -55,7 +55,7 @@ void main() {
   }
 
   Future<void> signIn(WidgetTester tester) async {
-    await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'rafael@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana@example.com');
     await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'certa1234');
     await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
     await tester.pumpAndSettle();
@@ -68,8 +68,8 @@ void main() {
       await tester.tap(find.text('Ainda não tenho conta'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Rafael');
-      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), ' rafael@example.com ');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Ana');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), ' ana@example.com ');
       await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'certa1234');
       await tester.tap(find.byType(Checkbox));
       await tester.pump();
@@ -77,9 +77,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Confira seu e-mail'), findsOneWidget);
-      expect(find.textContaining('Enviamos um link para rafael@example.com'), findsOneWidget);
+      expect(find.textContaining('Enviamos um link para ana@example.com'), findsOneWidget);
       expect(bff.calls('POST', '/api/auth/register').single.data,
-          {'displayName': 'Rafael', 'email': 'rafael@example.com', 'password': 'certa1234', 'acceptTerms': true});
+          {'displayName': 'Ana', 'email': 'ana@example.com', 'password': 'certa1234', 'acceptTerms': true});
       expect(bff.calls('POST', '/api/auth/login'), isEmpty);
     });
 
@@ -89,8 +89,8 @@ void main() {
       await openApp(tester);
       await tester.tap(find.text('Ainda não tenho conta'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Rafael');
-      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'rafael@example.com');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Ana');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana@example.com');
       await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'certa1234');
       await tester.tap(find.byType(Checkbox));
       await tester.pump();
@@ -100,7 +100,7 @@ void main() {
       await tester.tap(find.text('Reenviar o link'));
       await tester.pumpAndSettle();
 
-      expect(bff.calls('POST', '/api/auth/email/resend').single.data, {'email': 'rafael@example.com'});
+      expect(bff.calls('POST', '/api/auth/email/resend').single.data, {'email': 'ana@example.com'});
       expect(find.textContaining('um link novo chega em instantes'), findsOneWidget);
       await tester.tap(find.text('Voltar para entrar'));
       await tester.pumpAndSettle();
@@ -143,8 +143,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(bff.calls('POST', '/api/auth/login').last.data,
-          {'email': 'rafael@example.com', 'password': 'certa1234', 'code': '123456'});
-      expect(find.text('Olá, Rafael!'), findsOneWidget);
+          {'email': 'ana@example.com', 'password': 'certa1234', 'code': '123456'});
+      expect(find.text('Olá, Ana!'), findsOneWidget);
     });
 
     testWidgets('a wrong code says so and empties the field', (tester) async {
@@ -169,11 +169,11 @@ void main() {
 
       await tester.tap(find.text('Não recebeu o e-mail de confirmação?'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'rafael@example.com');
+      await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'ana@example.com');
       await tester.tap(find.widgetWithText(FilledButton, 'Reenviar'));
       await tester.pumpAndSettle();
 
-      expect(bff.calls('POST', '/api/auth/email/resend').single.data, {'email': 'rafael@example.com'});
+      expect(bff.calls('POST', '/api/auth/email/resend').single.data, {'email': 'ana@example.com'});
       expect(find.textContaining('um link novo chega em instantes'), findsOneWidget);
     });
   });
@@ -189,17 +189,17 @@ void main() {
 
   group('settings', () {
     testWidgets('renames the account', (tester) async {
-      bff.json('PUT', '/api/me', {...me(), 'displayName': 'Rafael dos Santos'});
+      bff.json('PUT', '/api/me', {...me(), 'displayName': 'Ana de Souza'});
       await openSettings(tester);
 
-      await tester.tap(find.text('Rafael Santos'));
+      await tester.tap(find.text('Ana Souza'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Rafael dos Santos');
+      await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Ana de Souza');
       await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
       await tester.pumpAndSettle();
 
-      expect(bff.calls('PUT', '/api/me').single.data, {'displayName': 'Rafael dos Santos'});
-      expect(find.text('Rafael dos Santos'), findsOneWidget);
+      expect(bff.calls('PUT', '/api/me').single.data, {'displayName': 'Ana de Souza'});
+      expect(find.text('Ana de Souza'), findsOneWidget);
     });
 
     testWidgets('changing the e-mail takes the password and then waits for the new address', (tester) async {
@@ -207,7 +207,7 @@ void main() {
       await openSettings(tester);
       bff.json('GET', '/api/me', me(pendingEmail: 'novo@example.com'));
 
-      await tester.tap(find.text('rafael@example.com'));
+      await tester.tap(find.text('ana@example.com'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Novo e-mail'), 'novo@example.com');
       await tester.enterText(find.widgetWithText(TextField, 'Sua senha'), 'certa1234');
@@ -225,7 +225,7 @@ void main() {
       bff.error('POST', '/api/me/email', 403, 'auth.wrong_password');
       await openSettings(tester);
 
-      await tester.tap(find.text('rafael@example.com'));
+      await tester.tap(find.text('ana@example.com'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Novo e-mail'), 'novo@example.com');
       await tester.enterText(find.widgetWithText(TextField, 'Sua senha'), 'errada');
@@ -238,7 +238,7 @@ void main() {
     testWidgets('turning the second factor on: password, QR code and code, then the recovery codes', (tester) async {
       bff.json('POST', '/api/me/two-factor/setup', {
         'secret': 'JBSWY3DPEHPK3PXP',
-        'otpauthUri': 'otpauth://totp/Wallet:rafael%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Wallet',
+        'otpauthUri': 'otpauth://totp/Wallet:ana%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Wallet',
       });
       bff.json('POST', '/api/me/two-factor/enable', {
         'recoveryCodes': ['ABCD-EFGH-JKMN-PQRS', 'TVWX-YZ01-2345-6789'],
@@ -320,8 +320,8 @@ void main() {
   test('a profile from an older server has the second factor off', () {
     final profile = UserProfile.fromJson(Json({
       'id': 'x',
-      'email': 'rafael@example.com',
-      'displayName': 'Rafael',
+      'email': 'ana@example.com',
+      'displayName': 'Ana',
     }));
 
     expect(profile.twoFactorEnabled, isFalse);

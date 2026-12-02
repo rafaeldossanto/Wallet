@@ -99,11 +99,11 @@ class RateLimitTest extends BffTestSupport {
     void linkingHasABudgetOfItsOwn() throws Exception {
         CORE.stubFor(WireMock.post(urlEqualTo("/internal/connections")).willReturn(aResponse().withStatus(201)
                 .withHeader("Content-Type", "application/json").withBody(CONNECTION)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        link(rafael, "/api/connections").andExpect(status().isCreated());
-        link(rafael, "/api/connections").andExpect(status().isCreated());
-        link(rafael, "/api/%63onnections")
+        link(ana, "/api/connections").andExpect(status().isCreated());
+        link(ana, "/api/connections").andExpect(status().isCreated());
+        link(ana, "/api/%63onnections")
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string(HttpHeaders.RETRY_AFTER, "3600"))
                 .andExpect(jsonPath("$.code").value("rate_limit.connections"));
@@ -119,11 +119,11 @@ class RateLimitTest extends BffTestSupport {
                 .withHeader("Content-Type", "application/json").withBody(CONNECTION)));
         CORE.stubFor(WireMock.post(urlEqualTo("/internal/connections/6f1c9a52-3b7e-4d1a-9c2f-8e5d4b3a2f10/renew"))
                 .willReturn(okJson(CONNECTION)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        link(rafael, "/api/connections").andExpect(status().isCreated());
-        renew(rafael, "/api/connections/6f1c9a52-3b7e-4d1a-9c2f-8e5d4b3a2f10/renew").andExpect(status().isOk());
-        renew(rafael, "/api/connections/6f1c9a52-3b7e-4d1a-9c2f-8e5d4b3a2f10/%72enew")
+        link(ana, "/api/connections").andExpect(status().isCreated());
+        renew(ana, "/api/connections/6f1c9a52-3b7e-4d1a-9c2f-8e5d4b3a2f10/renew").andExpect(status().isOk());
+        renew(ana, "/api/connections/6f1c9a52-3b7e-4d1a-9c2f-8e5d4b3a2f10/%72enew")
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string(HttpHeaders.RETRY_AFTER, "3600"))
                 .andExpect(jsonPath("$.code").value("rate_limit.connections"));
@@ -143,13 +143,13 @@ class RateLimitTest extends BffTestSupport {
         CORE.stubFor(WireMock.post(urlEqualTo("/internal/connections/connect-token"))
                 .willReturn(okJson("{\"connectToken\":\"connect-token-1\"}")));
         CORE.stubFor(WireMock.get(urlEqualTo("/internal/me")).willReturn(okJson("{\"id\":\"%s\"}".formatted(UUID.randomUUID()))));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        connectToken(rafael).andExpect(status().isOk());
-        connectToken(rafael)
+        connectToken(ana).andExpect(status().isOk());
+        connectToken(ana)
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.code").value("rate_limit.connections"));
-        me(rafael).andExpect(status().isOk());
+        me(ana).andExpect(status().isOk());
         connectToken(bearer(UUID.randomUUID())).andExpect(status().isOk());
 
         CORE.verify(2, postRequestedFor(urlEqualTo("/internal/connections/connect-token")));
@@ -225,7 +225,7 @@ class RateLimitTest extends BffTestSupport {
                 .header("X-Forwarded-For", forwardedFor)
                 .header("X-Wallet-Client", "mobile")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\"}"));
+                .content("{\"email\":\"ana@example.com\",\"password\":\"secret-password\"}"));
     }
 
     static void stubLogin() {
@@ -264,6 +264,6 @@ class RateLimitTest extends BffTestSupport {
                 })
                 .header("X-Wallet-Client", "mobile")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\"}"));
+                .content("{\"email\":\"ana@example.com\",\"password\":\"secret-password\"}"));
     }
 }

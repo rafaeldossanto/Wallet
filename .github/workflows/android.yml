@@ -1,6 +1,6 @@
 name: Android
 
-# The Android app as an APK installed by hand, outside the Play Store (Rafael's tablet). README,
+# The Android app as an APK installed by hand, outside the Play Store (the owner's tablet). README,
 # "App no tablet Android".
 on:
   push:

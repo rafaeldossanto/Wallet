@@ -42,7 +42,7 @@ class CoreRouteGroupsTest extends BffTestSupport {
         CORE.stubFor(WireMock.delete(urlEqualTo("/internal/connections/" + CONNECTION))
                 .willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
         CORE.stubFor(WireMock.get(urlEqualTo("/internal/me"))
-                .willReturn(okJson("{\"id\":\"%s\",\"email\":\"rafael@example.com\"}".formatted(UUID.randomUUID()))));
+                .willReturn(okJson("{\"id\":\"%s\",\"email\":\"ana@example.com\"}".formatted(UUID.randomUUID()))));
         String bearer = bearer(UUID.randomUUID());
 
         for (int attempt = 0; attempt < 10; attempt++) {

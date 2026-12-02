@@ -30,8 +30,8 @@ void main() {
 
   Map<String, Object?> me({bool required = false, String version = '2026-10-preliminar'}) => {
         'id': '6f1c2a9e-0000-4000-8000-000000000099',
-        'email': 'rafael@example.com',
-        'displayName': 'Rafael Santos',
+        'email': 'ana@example.com',
+        'displayName': 'Ana Souza',
         'createdAt': '2026-09-01T12:00:00Z',
         'twoFactorEnabled': false,
         'termsAcceptanceRequired': required,
@@ -71,8 +71,8 @@ void main() {
     Future<void> fillForm(WidgetTester tester) async {
       await tester.tap(find.text('Ainda não tenho conta'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Rafael');
-      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'rafael@example.com');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Ana');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana@example.com');
       await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'certa1234');
     }
 

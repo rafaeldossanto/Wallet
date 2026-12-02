@@ -38,7 +38,7 @@ void main() {
       await session.restore();
 
       expect(session.status, SessionStatus.signedIn);
-      expect(session.user!.firstName, 'Rafael');
+      expect(session.user!.firstName, 'Ana');
       expect(store.token, 'refresh-2');
       expect(bff.calls('POST', '/api/auth/refresh').single.data, {'refreshToken': 'refresh-1'});
       expect(bff.calls('POST', '/api/auth/refresh').single.headers[ApiClient.clientHeader], 'mobile');

@@ -54,7 +54,7 @@ class GlobalExceptionHandlerTest {
                 .contains("java.lang.IllegalStateException")
                 .contains("Caused by: java.io.UncheckedIOException")
                 .contains("GlobalExceptionHandlerTest$FakeController.leaky")
-                .doesNotContain("rafael@example.com")
+                .doesNotContain("ana@example.com")
                 .doesNotContain("could not");
     }
 
@@ -64,9 +64,9 @@ class GlobalExceptionHandlerTest {
 
         @GetMapping("/leaky")
         public String leaky() {
-            throw new IllegalStateException("could not read the body of rafael@example.com",
-                    new java.io.UncheckedIOException("could not parse {\"email\":\"rafael@example.com\"}",
-                            new java.io.IOException("rafael@example.com")));
+            throw new IllegalStateException("could not read the body of ana@example.com",
+                    new java.io.UncheckedIOException("could not parse {\"email\":\"ana@example.com\"}",
+                            new java.io.IOException("ana@example.com")));
         }
     }
 }

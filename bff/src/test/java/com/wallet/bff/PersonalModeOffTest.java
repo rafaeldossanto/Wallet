@@ -50,7 +50,7 @@ class PersonalModeOffTest extends BffTestSupport {
         mockMvc.perform(post("/api/auth/login").header("X-Wallet-Client", "mobile").with(request -> {
                     request.setRemoteAddr("203.0.113.9");
                     return request;
-                }).contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"rafael@example.com\",\"password\":\"password123\"}"))
+                }).contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"ana@example.com\",\"password\":\"password123\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.refreshToken").value("r"));
 

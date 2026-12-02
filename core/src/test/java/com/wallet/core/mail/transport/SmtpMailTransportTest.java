@@ -25,14 +25,14 @@ class SmtpMailTransportTest {
 
     @Test
     void sendsAPlainTextMessageInUtf8() throws Exception {
-        transport("wallet-smtp", "smtp-secret").deliver(OutgoingEmail.of("rafael@example.com",
+        transport("wallet-smtp", "smtp-secret").deliver(OutgoingEmail.of("ana@example.com",
                 "Confirme seu e-mail no Wallet", "Olá! Abra o link: https://wallet.test/email/confirm#token=abc", "test"));
 
         MimeMessage received = SERVER.getReceivedMessages()[0];
         assertThat(received.getSubject()).isEqualTo("Confirme seu e-mail no Wallet");
         assertThat(((InternetAddress) received.getFrom()[0]).getAddress()).isEqualTo("no-reply@wallet.test");
         assertThat(((InternetAddress) received.getFrom()[0]).getPersonal()).isEqualTo("Wallet");
-        assertThat(received.getAllRecipients()).extracting(Object::toString).containsExactly("rafael@example.com");
+        assertThat(received.getAllRecipients()).extracting(Object::toString).containsExactly("ana@example.com");
         assertThat(received.getContentType()).startsWith("text/plain").containsIgnoringCase("charset=UTF-8");
         assertThat(GreenMailUtil.getBody(received)).isNotBlank();
         assertThat((String) received.getContent()).contains("Olá!").contains("#token=abc");
@@ -44,7 +44,7 @@ class SmtpMailTransportTest {
     void anUnsubscribeLinkGoesInTheFooterAndTheHeaders() throws Exception {
         String unsubscribe = "https://wallet.test/waitlist/unsubscribe?token=xyz";
 
-        transport("wallet-smtp", "smtp-secret").deliver(OutgoingEmail.of("rafael@example.com", "O Wallet abriu",
+        transport("wallet-smtp", "smtp-secret").deliver(OutgoingEmail.of("ana@example.com", "O Wallet abriu",
                 "Chegou a sua vez.", "waitlist-opening").withUnsubscribeUrl(unsubscribe));
 
         MimeMessage received = SERVER.getReceivedMessages()[0];
@@ -58,7 +58,7 @@ class SmtpMailTransportTest {
     void aRefusalNamesOnlyTheKindOfEmail() {
         SmtpMailTransport wrongPassword = transport("wallet-smtp", "not-the-secret");
 
-        assertThatThrownBy(() -> wrongPassword.deliver(OutgoingEmail.of("rafael@example.com", "Assunto", "Texto",
+        assertThatThrownBy(() -> wrongPassword.deliver(OutgoingEmail.of("ana@example.com", "Assunto", "Texto",
                 "account-confirmation")))
                 .isInstanceOf(MailDeliveryException.class)
                 .hasMessage("SMTP did not take the account-confirmation e-mail");

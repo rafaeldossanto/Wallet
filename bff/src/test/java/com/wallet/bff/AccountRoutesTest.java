@@ -43,7 +43,7 @@ class AccountRoutesTest extends BffTestSupport {
     @Test
     void signUpAnswersAcceptedWithNoBody() throws Exception {
         CORE.stubFor(WireMock.post(urlEqualTo("/internal/auth/register")).willReturn(aResponse().withStatus(202)));
-        String body = "{\"email\":\"rafael@example.com\",\"password\":\"password123\",\"displayName\":\"Rafael\",\"acceptTerms\":true}";
+        String body = "{\"email\":\"ana@example.com\",\"password\":\"password123\",\"displayName\":\"Ana\",\"acceptTerms\":true}";
 
         perform(post("/api/auth/register"), body)
                 .andExpect(status().isAccepted())
@@ -60,13 +60,13 @@ class AccountRoutesTest extends BffTestSupport {
                 """)));
 
         perform(post("/api/auth/login").header("X-Wallet-Client", "mobile"),
-                "{\"email\":\"rafael@example.com\",\"password\":\"password123\",\"code\":\"123456\"}")
+                "{\"email\":\"ana@example.com\",\"password\":\"password123\",\"code\":\"123456\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.refreshToken").value("r"));
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/auth/login"))
                 .withHeader(ClientAddressPropagationInterceptor.HEADER, equalTo(ADDRESS))
-                .withRequestBody(equalToJson("{\"email\":\"rafael@example.com\",\"password\":\"password123\",\"code\":\"123456\"}")));
+                .withRequestBody(equalToJson("{\"email\":\"ana@example.com\",\"password\":\"password123\",\"code\":\"123456\"}")));
     }
 
     @Test
@@ -76,12 +76,12 @@ class AccountRoutesTest extends BffTestSupport {
                 .withBody("{\"code\":\"auth.two_factor_required\",\"message\":\"Send the code\"}")));
 
         perform(post("/api/auth/login").header("X-Wallet-Client", "web"),
-                "{\"email\":\"rafael@example.com\",\"password\":\"password123\"}")
+                "{\"email\":\"ana@example.com\",\"password\":\"password123\"}")
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("auth.two_factor_required"));
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/auth/login"))
-                .withRequestBody(equalToJson("{\"email\":\"rafael@example.com\",\"password\":\"password123\"}")));
+                .withRequestBody(equalToJson("{\"email\":\"ana@example.com\",\"password\":\"password123\"}")));
     }
 
     @Test
@@ -131,26 +131,26 @@ class AccountRoutesTest extends BffTestSupport {
     void anotherLinkCanBeAskedFor() throws Exception {
         CORE.stubFor(WireMock.post(urlEqualTo("/internal/auth/email/resend")).willReturn(aResponse().withStatus(202)));
 
-        perform(post("/api/auth/email/resend"), "{\"email\":\"rafael@example.com\"}").andExpect(status().isAccepted());
+        perform(post("/api/auth/email/resend"), "{\"email\":\"ana@example.com\"}").andExpect(status().isAccepted());
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/auth/email/resend"))
-                .withRequestBody(equalToJson("{\"email\":\"rafael@example.com\"}")));
+                .withRequestBody(equalToJson("{\"email\":\"ana@example.com\"}")));
     }
 
     @Test
     void renamesTheAccount() throws Exception {
         UUID userId = UUID.randomUUID();
         CORE.stubFor(WireMock.put(urlEqualTo("/internal/me")).willReturn(okJson("""
-                {"id":"%s","email":"rafael@example.com","displayName":"Rafael Santos","createdAt":"2026-09-01T12:00:00Z",
+                {"id":"%s","email":"ana@example.com","displayName":"Ana Souza","createdAt":"2026-09-01T12:00:00Z",
                  "pendingEmail":null,"twoFactorEnabled":false}
                 """.formatted(userId))));
 
-        perform(put("/api/me").header(HttpHeaders.AUTHORIZATION, bearer(userId)), "{\"displayName\":\"Rafael Santos\"}")
+        perform(put("/api/me").header(HttpHeaders.AUTHORIZATION, bearer(userId)), "{\"displayName\":\"Ana Souza\"}")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.displayName").value("Rafael Santos"))
+                .andExpect(jsonPath("$.displayName").value("Ana Souza"))
                 .andExpect(jsonPath("$.twoFactorEnabled").value(false));
 
-        CORE.verify(putRequestedFor(urlEqualTo("/internal/me")).withRequestBody(equalToJson("{\"displayName\":\"Rafael Santos\"}")));
+        CORE.verify(putRequestedFor(urlEqualTo("/internal/me")).withRequestBody(equalToJson("{\"displayName\":\"Ana Souza\"}")));
     }
 
     /** The box of the terms goes to the core as it came: the core is the one that refuses a sign-up without it (L15). */
@@ -160,19 +160,19 @@ class AccountRoutesTest extends BffTestSupport {
                 .withHeader("Content-Type", "application/json")
                 .withBody("{\"code\":\"validation.failed\",\"message\":\"Request has invalid fields\"}")));
 
-        perform(post("/api/auth/register"), "{\"email\":\"rafael@example.com\",\"password\":\"password123\",\"displayName\":\"Rafael\"}")
+        perform(post("/api/auth/register"), "{\"email\":\"ana@example.com\",\"password\":\"password123\",\"displayName\":\"Ana\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation.failed"));
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/auth/register"))
-                .withRequestBody(equalToJson("{\"email\":\"rafael@example.com\",\"password\":\"password123\",\"displayName\":\"Rafael\"}", true, true)));
+                .withRequestBody(equalToJson("{\"email\":\"ana@example.com\",\"password\":\"password123\",\"displayName\":\"Ana\"}", true, true)));
     }
 
     @Test
     void theProfileSaysWhetherTheTermsMustBeAcceptedAgain() throws Exception {
         UUID userId = UUID.randomUUID();
         CORE.stubFor(WireMock.get(urlEqualTo("/internal/me")).willReturn(okJson("""
-                {"id":"%s","email":"rafael@example.com","displayName":"Rafael","createdAt":"2026-09-01T12:00:00Z",
+                {"id":"%s","email":"ana@example.com","displayName":"Ana","createdAt":"2026-09-01T12:00:00Z",
                  "pendingEmail":null,"twoFactorEnabled":false,"termsAcceptanceRequired":true,
                  "termsVersion":"2026-10-preliminar","termsUrl":"https://wallet.example.com/termos.html",
                  "privacyUrl":"https://wallet.example.com/privacidade.html"}

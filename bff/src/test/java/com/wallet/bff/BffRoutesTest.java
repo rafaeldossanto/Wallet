@@ -46,7 +46,7 @@ class BffRoutesTest extends BffTestSupport {
     private static final String CARD_ID = "6f1c2a9e-0000-4000-8000-000000000003";
 
     private static final String USER_JSON =
-            "{\"id\":\"%s\",\"email\":\"rafael@example.com\",\"displayName\":\"Rafael\",\"createdAt\":\"2026-10-01T12:00:00Z\"}";
+            "{\"id\":\"%s\",\"email\":\"ana@example.com\",\"displayName\":\"Ana\",\"createdAt\":\"2026-10-01T12:00:00Z\"}";
 
     // ---- auth --------------------------------------------------------------------------------
 
@@ -56,7 +56,7 @@ class BffRoutesTest extends BffTestSupport {
 
         mockMvc.perform(post("/api/auth/login").header(CLIENT, "mobile")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\"}"))
+                        .content("{\"email\":\"ana@example.com\",\"password\":\"secret-password\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("access-1"))
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
@@ -66,7 +66,7 @@ class BffRoutesTest extends BffTestSupport {
                 .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/auth/login"))
-                .withRequestBody(equalToJson("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\"}")));
+                .withRequestBody(equalToJson("{\"email\":\"ana@example.com\",\"password\":\"secret-password\"}")));
     }
 
     @Test
@@ -75,7 +75,7 @@ class BffRoutesTest extends BffTestSupport {
 
         mockMvc.perform(post("/api/auth/login").header(CLIENT, "desktop")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\"}"))
+                        .content("{\"email\":\"ana@example.com\",\"password\":\"secret-password\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("access-1"))
                 .andExpect(jsonPath("$.refreshToken").value("refresh-1"))
@@ -88,7 +88,7 @@ class BffRoutesTest extends BffTestSupport {
 
         mockMvc.perform(post("/api/auth/login").header(CLIENT, "web")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\"}"))
+                        .content("{\"email\":\"ana@example.com\",\"password\":\"secret-password\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("access-1"))
                 .andExpect(jsonPath("$.refreshToken").doesNotExist())
@@ -106,7 +106,7 @@ class BffRoutesTest extends BffTestSupport {
     void authRoutesNeedToKnowWhichAppIsCalling() throws Exception {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\"}"))
+                        .content("{\"email\":\"ana@example.com\",\"password\":\"secret-password\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("auth.client_required"));
         mockMvc.perform(post("/api/auth/refresh").header(CLIENT, "smart-tv")
@@ -196,7 +196,7 @@ class BffRoutesTest extends BffTestSupport {
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\",\"displayName\":\"Rafael\"}"))
+                        .content("{\"email\":\"ana@example.com\",\"password\":\"secret-password\",\"displayName\":\"Ana\"}"))
                 .andExpect(status().isAccepted())
                 .andExpect(content().string(""));
 
@@ -207,7 +207,7 @@ class BffRoutesTest extends BffTestSupport {
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"rafael@example.com\",\"password\":\"short\",\"displayName\":\"Rafael\"}"))
+                        .content("{\"email\":\"ana@example.com\",\"password\":\"short\",\"displayName\":\"Ana\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation.failed"));
     }
@@ -275,20 +275,20 @@ class BffRoutesTest extends BffTestSupport {
                 .withStatus(202)
                 .withHeader("Content-Type", "application/json")
                 .withBody("{\"syncRunId\":\"6f1c2a9e-0000-4000-8000-0000000000aa\",\"status\":\"RUNNING\"}")));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
         String someoneElse = bearer(UUID.randomUUID());
 
-        home(rafael);
-        home(rafael);
+        home(ana);
+        home(ana);
         CORE.verify(1, getRequestedFor(urlEqualTo("/internal/overview")));
 
         home(someoneElse);
         CORE.verify(2, getRequestedFor(urlEqualTo("/internal/overview")));
 
-        mockMvc.perform(post("/api/connections/" + CONNECTION_ID + "/sync").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(post("/api/connections/" + CONNECTION_ID + "/sync").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.status").value("RUNNING"));
-        home(rafael);
+        home(ana);
         CORE.verify(3, getRequestedFor(urlEqualTo("/internal/overview")));
     }
 
@@ -296,10 +296,10 @@ class BffRoutesTest extends BffTestSupport {
     void partialHomeIsNeverCached() throws Exception {
         stubHome();
         CORE.stubFor(WireMock.get(urlEqualTo("/internal/credit-cards")).willReturn(aResponse().withStatus(500)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        home(rafael);
-        home(rafael);
+        home(ana);
+        home(ana);
 
         CORE.verify(2, getRequestedFor(urlEqualTo("/internal/overview")));
     }
@@ -310,10 +310,10 @@ class BffRoutesTest extends BffTestSupport {
         stubHome();
         CORE.stubFor(WireMock.get(urlEqualTo("/internal/connections"))
                 .willReturn(okJson("[" + connectionJson("SYNCING", null) + "]")));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        home(rafael);
-        home(rafael);
+        home(ana);
+        home(ana);
 
         CORE.verify(2, getRequestedFor(urlEqualTo("/internal/overview")));
     }
@@ -325,19 +325,19 @@ class BffRoutesTest extends BffTestSupport {
     @Test
     void aSyncThatLandsInTheBackgroundDropsTheCachedScreens() throws Exception {
         stubHome();
-        String rafael = bearer(UUID.randomUUID());
-        home(rafael);
-        home(rafael);
+        String ana = bearer(UUID.randomUUID());
+        home(ana);
+        home(ana);
         CORE.verify(1, getRequestedFor(urlEqualTo("/internal/overview")));
 
         CORE.stubFor(WireMock.get(urlEqualTo("/internal/connections"))
                 .willReturn(okJson("[" + connectionJson("ACTIVE", "2026-10-01T15:00:00Z") + "]")));
-        mockMvc.perform(get("/api/connections").header(HttpHeaders.AUTHORIZATION, rafael)).andExpect(status().isOk());
-        home(rafael);
+        mockMvc.perform(get("/api/connections").header(HttpHeaders.AUTHORIZATION, ana)).andExpect(status().isOk());
+        home(ana);
         CORE.verify(2, getRequestedFor(urlEqualTo("/internal/overview")));
 
-        mockMvc.perform(get("/api/connections").header(HttpHeaders.AUTHORIZATION, rafael)).andExpect(status().isOk());
-        home(rafael);
+        mockMvc.perform(get("/api/connections").header(HttpHeaders.AUTHORIZATION, ana)).andExpect(status().isOk());
+        home(ana);
         CORE.verify(2, getRequestedFor(urlEqualTo("/internal/overview")));
     }
 
@@ -396,15 +396,15 @@ class BffRoutesTest extends BffTestSupport {
                         + "\"totalAmount\":\"850.10\",\"minimumPayment\":\"85.01\",\"currencyCode\":\"BRL\"}]")));
         CORE.stubFor(WireMock.get(urlEqualTo("/internal/investments")).willReturn(okJson(
                 "{\"total\":\"5000.00\",\"byKind\":[{\"kind\":\"FIXED_INCOME\",\"total\":\"5000.00\"}],\"positions\":[]}")));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        mockMvc.perform(get("/api/cards").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/cards").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].currentBill.totalAmount").value("850.10"));
-        mockMvc.perform(get("/api/cards/" + CARD_ID + "/bills").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/cards/" + CARD_ID + "/bills").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].minimumPayment").value("85.01"));
-        mockMvc.perform(get("/api/investments").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/investments").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value("5000.00"));
     }
@@ -413,10 +413,10 @@ class BffRoutesTest extends BffTestSupport {
     void theCalendarMonthIsRelayedAndCachedPerMonth() throws Exception {
         CORE.stubFor(WireMock.get(urlPathEqualTo("/internal/insights/daily-spending")).willReturn(okJson(
                 "{\"month\":\"2026-09\",\"total\":\"165.90\",\"days\":[{\"date\":\"2026-09-18\",\"total\":\"120.00\",\"count\":1}]}")));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
         for (int call = 0; call < 2; call++) {
-            mockMvc.perform(get("/api/calendar").queryParam("month", "2026-09").header(HttpHeaders.AUTHORIZATION, rafael))
+            mockMvc.perform(get("/api/calendar").queryParam("month", "2026-09").header(HttpHeaders.AUTHORIZATION, ana))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.total").value("165.90"))
                     .andExpect(jsonPath("$.days[0].date").value("2026-09-18"))
@@ -480,16 +480,16 @@ class BffRoutesTest extends BffTestSupport {
         CORE.stubFor(WireMock.get(urlPathEqualTo("/internal/insights/net-worth")).willReturn(okJson(
                 "{\"points\":[{\"date\":\"2026-10-01\",\"netWorth\":\"9000.00\",\"cash\":\"1000.00\","
                         + "\"investments\":\"8500.00\",\"creditCardDebt\":\"500.00\"}]}")));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
         LocalDate today = ClockConfig.today(Clock.systemUTC());
 
         for (int call = 0; call < 2; call++) {
-            mockMvc.perform(get("/api/investments/history").queryParam("period", "1A").header(HttpHeaders.AUTHORIZATION, rafael))
+            mockMvc.perform(get("/api/investments/history").queryParam("period", "1A").header(HttpHeaders.AUTHORIZATION, ana))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.period").value("1A"))
                     .andExpect(jsonPath("$.points[0].total").value("8500.00"));
         }
-        mockMvc.perform(get("/api/investments/history").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/investments/history").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(jsonPath("$.period").value("6M"));
 
         CORE.verify(1, getRequestedFor(urlPathEqualTo("/internal/insights/net-worth"))
@@ -498,7 +498,7 @@ class BffRoutesTest extends BffTestSupport {
         CORE.verify(1, getRequestedFor(urlPathEqualTo("/internal/insights/net-worth"))
                 .withQueryParam("from", equalTo(today.minusDays(181).toString())));
 
-        mockMvc.perform(get("/api/investments/history").queryParam("period", "5 anos").header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(get("/api/investments/history").queryParam("period", "5 anos").header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("request.invalid_parameter"));
     }
@@ -507,10 +507,10 @@ class BffRoutesTest extends BffTestSupport {
     @Test
     void accountsAreRelayedAndCachedPerUser() throws Exception {
         stubHome();
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
         for (int call = 0; call < 2; call++) {
-            mockMvc.perform(get("/api/accounts").header(HttpHeaders.AUTHORIZATION, rafael))
+            mockMvc.perform(get("/api/accounts").header(HttpHeaders.AUTHORIZATION, ana))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$", hasSize(2)))
                     .andExpect(jsonPath("$[1].kind").value("CREDIT_CARD"));
@@ -527,14 +527,14 @@ class BffRoutesTest extends BffTestSupport {
                 .withBody(connectionJson())));
         CORE.stubFor(WireMock.delete(urlEqualTo("/internal/connections/" + CONNECTION_ID))
                 .willReturn(aResponse().withStatus(204)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        mockMvc.perform(post("/api/connections").header(HttpHeaders.AUTHORIZATION, rafael)
+        mockMvc.perform(post("/api/connections").header(HttpHeaders.AUTHORIZATION, ana)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"providerItemId\":\"item-123\",\"consentVersion\":\"open-finance-v1\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(CONNECTION_ID));
-        mockMvc.perform(delete("/api/connections/" + CONNECTION_ID).header(HttpHeaders.AUTHORIZATION, rafael))
+        mockMvc.perform(delete("/api/connections/" + CONNECTION_ID).header(HttpHeaders.AUTHORIZATION, ana))
                 .andExpect(status().isNoContent());
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/connections"))
@@ -547,15 +547,15 @@ class BffRoutesTest extends BffTestSupport {
     void theConnectTokenComesFromTheCoreForTheCaller() throws Exception {
         CORE.stubFor(WireMock.post(urlEqualTo("/internal/connections/connect-token"))
                 .willReturn(okJson("{\"connectToken\":\"connect-token-1\"}")));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        mockMvc.perform(post("/api/connections/connect-token").header(HttpHeaders.AUTHORIZATION, rafael)
+        mockMvc.perform(post("/api/connections/connect-token").header(HttpHeaders.AUTHORIZATION, ana)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"consentVersion\":\"open-finance-v1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.connectToken").value("connect-token-1"));
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/connections/connect-token"))
-                .withHeader(HttpHeaders.AUTHORIZATION, equalTo(rafael))
+                .withHeader(HttpHeaders.AUTHORIZATION, equalTo(ana))
                 .withRequestBody(equalToJson("{\"consentVersion\":\"open-finance-v1\"}")));
     }
 
@@ -593,15 +593,15 @@ class BffRoutesTest extends BffTestSupport {
     void renewingARecordedConnectionIsRelayed() throws Exception {
         CORE.stubFor(WireMock.post(urlEqualTo("/internal/connections/" + CONNECTION_ID + "/renew"))
                 .willReturn(okJson(connectionJson())));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        mockMvc.perform(post("/api/connections/" + CONNECTION_ID + "/renew").header(HttpHeaders.AUTHORIZATION, rafael)
+        mockMvc.perform(post("/api/connections/" + CONNECTION_ID + "/renew").header(HttpHeaders.AUTHORIZATION, ana)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"consentVersion\":\"open-finance-v1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(CONNECTION_ID));
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/connections/" + CONNECTION_ID + "/renew"))
-                .withHeader(HttpHeaders.AUTHORIZATION, equalTo(rafael))
+                .withHeader(HttpHeaders.AUTHORIZATION, equalTo(ana))
                 .withRequestBody(equalToJson("{\"consentVersion\":\"open-finance-v1\"}")));
     }
 

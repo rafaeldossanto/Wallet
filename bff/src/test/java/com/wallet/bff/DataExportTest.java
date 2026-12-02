@@ -47,12 +47,12 @@ class DataExportTest extends BffTestSupport {
     @Test
     void aUserGetsThreeADay() throws Exception {
         CORE.stubFor(WireMock.get(urlPathEqualTo("/internal/me/export")).willReturn(okJson(FILE)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        export(rafael).andExpect(status().isOk());
-        export(rafael).andExpect(status().isOk());
-        export(rafael).andExpect(status().isOk());
-        export(rafael)
+        export(ana).andExpect(status().isOk());
+        export(ana).andExpect(status().isOk());
+        export(ana).andExpect(status().isOk());
+        export(ana)
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string(HttpHeaders.RETRY_AFTER, "86400"))
                 .andExpect(jsonPath("$.code").value("rate_limit.exceeded"));

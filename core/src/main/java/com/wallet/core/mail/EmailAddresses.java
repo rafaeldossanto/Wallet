@@ -6,7 +6,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class EmailAddresses {
 
-    /** {@code rafael@example.com} becomes {@code r*****@example.com}: enough to recognize, not to copy. */
+    /** {@code ana@example.com} becomes {@code a***@example.com}: enough to recognize, not to copy. */
     public String mask(String address) {
         int at = address.lastIndexOf('@');
         if (at <= 0) {

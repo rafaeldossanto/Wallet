@@ -62,7 +62,7 @@ class UserProfile {
 
   String get firstName => displayName.trim().split(RegExp(r'\s+')).first;
 
-  /// `RS` for Rafael Santos; one letter for a single name.
+  /// `AS` for Ana Souza; one letter for a single name.
   String get initials {
     final words = displayName.trim().split(RegExp(r'\s+')).where((word) => word.isNotEmpty).toList();
     if (words.isEmpty) {

@@ -39,7 +39,7 @@ class PersonalModeConfigTest {
         runner.run(context -> assertThat(context).hasNotFailed()
                 .getBean(PersonalModeProperties.class).satisfies(properties -> {
                     assertThat(properties.enabled()).isTrue();
-                    assertThat(properties.ownerName()).isEqualTo("Rafael");
+                    assertThat(properties.ownerName()).isEqualTo("Você");
                 }));
     }
 
@@ -48,6 +48,6 @@ class PersonalModeConfigTest {
     void anEmptyOwnerNameFallsBackToTheDefault() {
         runner.withPropertyValues("wallet.personal-mode.owner-name= ")
                 .run(context -> assertThat(context).hasNotFailed()
-                        .getBean(PersonalModeProperties.class).extracting(PersonalModeProperties::ownerName).isEqualTo("Rafael"));
+                        .getBean(PersonalModeProperties.class).extracting(PersonalModeProperties::ownerName).isEqualTo("Você"));
     }
 }

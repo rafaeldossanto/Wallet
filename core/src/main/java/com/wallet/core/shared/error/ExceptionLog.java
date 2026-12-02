@@ -11,7 +11,7 @@ import static java.util.Objects.nonNull;
 /**
  * An exception as a log can hold it without personal data: the class of each exception in the
  * chain and its stack, never its message. The messages are where the data is: the Postgres
- * driver's {@code Key (email)=(rafael@example.com) already exists}, a parser's quote of the body,
+ * driver's {@code Key (email)=(ana@example.com) already exists}, a parser's quote of the body,
  * a value that failed to convert. The class and the frames say where it came from, which is what
  * finding the bug takes.
  */

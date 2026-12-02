@@ -50,8 +50,8 @@ class TotpTest {
 
     @Test
     void theUriIsWhatAuthenticatorAppsRead() {
-        assertThat(Totp.uri("Wallet", "rafael+teste@example.com", "JBSWY3DPEHPK3PXP")).isEqualTo(
-                "otpauth://totp/Wallet:rafael%2Bteste%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Wallet"
+        assertThat(Totp.uri("Wallet", "ana+teste@example.com", "JBSWY3DPEHPK3PXP")).isEqualTo(
+                "otpauth://totp/Wallet:ana%2Bteste%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Wallet"
                         + "&algorithm=SHA1&digits=6&period=30");
     }
 }

@@ -163,6 +163,6 @@ class WebhookRegistrationTest {
             environment.setActiveProfiles("prod");
         }
         return new WebhookRegistration(provider, new ProviderWebhookProperties(true, secret, baseUrl),
-                new PersonalModeProperties(personalMode, "Rafael"), environment);
+                new PersonalModeProperties(personalMode, "Ana"), environment);
     }
 }

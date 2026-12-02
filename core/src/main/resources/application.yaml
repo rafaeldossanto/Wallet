@@ -53,7 +53,7 @@ wallet:
     # (WALLET_PERSONAL_MODE=false) or the boot fails. Same key in the BFF.
     enabled: ${WALLET_PERSONAL_MODE:true}
     # The name of the owner account created by the first sign-in.
-    owner-name: ${WALLET_OWNER_NAME:Rafael}
+    owner-name: ${WALLET_OWNER_NAME:Você}
   bulkhead:
     # The expensive kinds of request, and how many run at once: in all (max-concurrent) and per
     # user (max-per-user). Past either the core answers at once, 429 rate_limit.exceeded for the
