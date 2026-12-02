@@ -56,6 +56,16 @@ Cada sincronização é uma rodada de chamadas à Pluggy, na mesma apiKey de tod
 2. **Lê o item** (`GET /items/{id}`). Se o banco pede ação do usuário, a conexão vai
    para `NEEDS_ATTENTION` e para aqui. Se a Pluggy ainda está coletando, termina como
    `SKIPPED`.
+
+   > [!note] Banco de verdade no MeuPluggy
+   > O item do conector MeuPluggy (id 200) não diz qual é o banco. Para esse conector o
+   > adaptador lê também as contas do item (mesma auditoria e mesmo motivo da leitura do item)
+   > e usa o código COMPE no começo de `bankData.transferNumber` (`237/1234/...`) para trocar
+   > o nome e o logo da conexão (`MeuPluggyInstitutions`). Os códigos 102 e 348 são da XP;
+   > se alguma conta do item tem "Rico" no nome, é a Rico Investimentos. Código desconhecido ou
+   > falha na leitura das contas: fica o nome e o logo do conector. O passo 5 regrava nome
+   > e logo; a rodada que lê o item e sai sem escrever (`sync.nothing_new`, `provider.updating`)
+   > grava só os dois campos, se mudaram. Assim as conexões antigas se corrigem sozinhas.
 3. **Compara a data de atualização** do item com `provider_updated_at`. Sem novidade
    num gatilho agendado, termina como `SKIPPED sync.nothing_new`.
 4. **Lê tudo do provedor, fora de transação:**

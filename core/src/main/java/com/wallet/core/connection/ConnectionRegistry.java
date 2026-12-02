@@ -37,6 +37,12 @@ public interface ConnectionRegistry {
     void recordSyncSucceeded(UUID connectionId, Instant providerUpdatedAt, Instant syncedAt,
                              String institutionName, String institutionImageUrl, Instant consentExpiresAt);
 
+    /**
+     * A run that read the item but wrote nothing (nothing new, provider still updating) still keeps
+     * the institution current: writes only what differs, and only a value that came. Touches no sync timestamp.
+     */
+    void recordInstitution(UUID connectionId, String institutionName, String institutionImageUrl);
+
     /** The provider says the user has to act (log in again, renew consent). */
     void recordNeedsAttention(UUID connectionId);
 

@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Optional;
 
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
@@ -34,11 +35,16 @@ class PluggyMapper {
     private static final String DEFAULT_CURRENCY = "BRL";
 
     ProviderItem toItem(PluggyDtos.Item item) {
+        return toItem(item, Optional.empty());
+    }
+
+    /** {@code bank}, when present, is the real institution behind a MeuPluggy item and replaces the connector's name and logo. */
+    ProviderItem toItem(PluggyDtos.Item item, Optional<MeuPluggyInstitutions.Institution> bank) {
         PluggyDtos.Connector connector = item.connector();
         return new ProviderItem(
                 item.id(),
-                isNull(connector) ? null : connector.name(),
-                isNull(connector) ? null : connector.imageUrl(),
+                bank.map(MeuPluggyInstitutions.Institution::name).orElseGet(() -> isNull(connector) ? null : connector.name()),
+                bank.map(MeuPluggyInstitutions.Institution::imageUrl).orElseGet(() -> isNull(connector) ? null : connector.imageUrl()),
                 toItemStatus(item.status()),
                 item.lastUpdatedAt(),
                 item.consentExpiresAt(),

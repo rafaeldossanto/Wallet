@@ -148,6 +148,24 @@ class SyncFlowIT {
         assertThat(connection.getProviderUpdatedAt()).isEqualTo(COLLECTED);
     }
 
+    /** Connections linked before the bank was read from the accounts fix themselves on their next sync. */
+    @Test
+    void aConnectionSavedAsMeuPluggyTakesTheRealBankNameAndLogoOnTheNextSync() {
+        stubStandardData();
+        Connection saved = connections.findById(connectionId).orElseThrow();
+        saved.setInstitutionName("MeuPluggy");
+        saved.setInstitutionImageUrl("https://cdn.pluggy.ai/assets/connector-icons/200.svg");
+        connections.save(saved);
+        when(provider.findItem(itemId)).thenReturn(new ProviderItem(itemId, "Bradesco",
+                "https://cdn.pluggy.ai/assets/connector-icons/203.svg", ProviderItemStatus.READY, COLLECTED, null, null));
+
+        assertThat(syncService.syncNow(connectionId, SyncTrigger.MANUAL)).isEqualTo(SyncRunStatus.SUCCEEDED);
+
+        Connection connection = connections.findById(connectionId).orElseThrow();
+        assertThat(connection.getInstitutionName()).isEqualTo("Bradesco");
+        assertThat(connection.getInstitutionImageUrl()).isEqualTo("https://cdn.pluggy.ai/assets/connector-icons/203.svg");
+    }
+
     @Test
     void laterSyncsReadFromAWeekBeforeTheLatestTransaction() {
         stubStandardData();
@@ -173,6 +191,49 @@ class SyncFlowIT {
 
         stubItem(ProviderItemStatus.READY, COLLECTED.plus(Duration.ofDays(1)));
         assertThat(syncService.syncNow(connectionId, SyncTrigger.SCHEDULED)).isEqualTo(SyncRunStatus.SUCCEEDED);
+    }
+
+    /** The bank is read from the accounts on every item read: a scheduled run with nothing new must still record it. */
+    @Test
+    void aScheduledSyncWithNothingNewStillCorrectsTheInstitution() {
+        stubStandardData();
+        syncService.syncNow(connectionId, SyncTrigger.MANUAL);
+        Instant syncedAt = connections.findById(connectionId).orElseThrow().getLastSyncedAt();
+        setInstitution("MeuPluggy", "https://cdn.pluggy.ai/assets/connector-icons/200.svg");
+        when(provider.findItem(itemId)).thenReturn(new ProviderItem(itemId, "Bradesco",
+                "https://cdn.pluggy.ai/assets/connector-icons/203.svg", ProviderItemStatus.READY, COLLECTED, null, null));
+        clock.advance(Duration.ofHours(6));
+
+        assertThat(syncService.syncNow(connectionId, SyncTrigger.SCHEDULED)).isEqualTo(SyncRunStatus.SKIPPED);
+
+        assertThat(lastRun().getErrorCode()).isEqualTo("sync.nothing_new");
+        Connection connection = connections.findById(connectionId).orElseThrow();
+        assertThat(connection.getInstitutionName()).isEqualTo("Bradesco");
+        assertThat(connection.getInstitutionImageUrl()).isEqualTo("https://cdn.pluggy.ai/assets/connector-icons/203.svg");
+        assertThat(connection.getLastSyncedAt()).isEqualTo(syncedAt);
+        assertThat(connection.getProviderUpdatedAt()).isEqualTo(COLLECTED);
+    }
+
+    @Test
+    void aSyncSkippedBecauseTheProviderIsUpdatingStillCorrectsTheInstitution() {
+        setInstitution("MeuPluggy", "https://cdn.pluggy.ai/assets/connector-icons/200.svg");
+        when(provider.findItem(itemId)).thenReturn(new ProviderItem(itemId, "Bradesco",
+                "https://cdn.pluggy.ai/assets/connector-icons/203.svg", ProviderItemStatus.UPDATING, COLLECTED, null, null));
+
+        assertThat(syncService.syncNow(connectionId, SyncTrigger.MANUAL)).isEqualTo(SyncRunStatus.SKIPPED);
+
+        assertThat(lastRun().getErrorCode()).isEqualTo("provider.updating");
+        Connection connection = connections.findById(connectionId).orElseThrow();
+        assertThat(connection.getInstitutionName()).isEqualTo("Bradesco");
+        assertThat(connection.getInstitutionImageUrl()).isEqualTo("https://cdn.pluggy.ai/assets/connector-icons/203.svg");
+        assertThat(connection.getLastSyncedAt()).isNull();
+    }
+
+    private void setInstitution(String name, String imageUrl) {
+        Connection saved = connections.findById(connectionId).orElseThrow();
+        saved.setInstitutionName(name);
+        saved.setInstitutionImageUrl(imageUrl);
+        connections.save(saved);
     }
 
     @Test

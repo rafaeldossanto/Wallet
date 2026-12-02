@@ -94,6 +94,25 @@ class JpaConnectionRegistry implements ConnectionRegistry {
 
     @Override
     @Transactional
+    public void recordInstitution(UUID connectionId, String institutionName, String institutionImageUrl) {
+        Optional<Connection> found = repository.findLockedById(connectionId);
+        found.ifPresent(connection -> {
+            boolean nameChanged = nonNull(institutionName) && !institutionName.equals(connection.getInstitutionName());
+            boolean imageChanged = nonNull(institutionImageUrl) && !institutionImageUrl.equals(connection.getInstitutionImageUrl());
+            if (nameChanged) {
+                connection.setInstitutionName(institutionName);
+            }
+            if (imageChanged) {
+                connection.setInstitutionImageUrl(institutionImageUrl);
+            }
+            if (nameChanged || imageChanged) {
+                connection.setUpdatedAt(clock.instant());
+            }
+        });
+    }
+
+    @Override
+    @Transactional
     public void recordNeedsAttention(UUID connectionId) {
         update(connectionId, connection -> connection.setStatus(ConnectionStatus.NEEDS_ATTENTION));
     }

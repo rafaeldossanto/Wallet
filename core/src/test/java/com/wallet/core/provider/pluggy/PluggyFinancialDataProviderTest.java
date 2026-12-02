@@ -91,6 +91,53 @@ class PluggyFinancialDataProviderTest {
         pluggy.verify(getRequestedFor(urlEqualTo("/items/" + ITEM_ID)).withHeader("X-API-KEY", equalTo(API_KEY)));
     }
 
+    /** The MeuPluggy item only names its own connector: the bank is read from the accounts' COMPE code. */
+    @Test
+    void aMeuPluggyItemTakesTheNameAndLogoOfTheBankItsAccountsBelongTo() {
+        stubMeuPluggyItem();
+        pluggy.stubFor(get(urlPathEqualTo("/accounts")).withQueryParam("itemId", equalTo(ITEM_ID))
+                .willReturn(okJson(accountsOf("237/1234/12345-6"))));
+
+        ProviderItem item = provider.findItem(ITEM_ID);
+
+        assertThat(item.institutionName()).isEqualTo("Bradesco");
+        assertThat(item.institutionImageUrl()).isEqualTo("https://cdn.pluggy.ai/assets/connector-icons/203.svg");
+        assertThat(item.status()).isEqualTo(ProviderItemStatus.READY);
+        assertThat(item.id()).isEqualTo(ITEM_ID);
+    }
+
+    @Test
+    void aMeuPluggyItemWhoseBankIsUnknownKeepsTheConnectorsNameAndLogo() {
+        stubMeuPluggyItem();
+        pluggy.stubFor(get(urlPathEqualTo("/accounts")).willReturn(okJson(accountsOf("999/1234/12345-6"))));
+
+        ProviderItem item = provider.findItem(ITEM_ID);
+
+        assertThat(item.institutionName()).isEqualTo("MeuPluggy");
+        assertThat(item.institutionImageUrl()).endsWith("/200.svg");
+    }
+
+    @Test
+    void ifTheAccountsCannotBeReadTheItemStillComesBackWithTheConnector(CapturedOutput output) {
+        stubMeuPluggyItem();
+        pluggy.stubFor(get(urlPathEqualTo("/accounts")).willReturn(serviceUnavailable()));
+
+        ProviderItem item = provider.findItem(ITEM_ID);
+
+        assertThat(item.institutionName()).isEqualTo("MeuPluggy");
+        assertThat(item.institutionImageUrl()).endsWith("/200.svg");
+        assertThat(output).contains("[PLUGGY] Bank of the MeuPluggy item not read, keeping the connector: item=" + ITEM_ID);
+    }
+
+    @Test
+    void anotherConnectorDoesNotReadTheAccounts() {
+        stubItem();
+
+        provider.findItem(ITEM_ID);
+
+        pluggy.verify(0, getRequestedFor(urlPathEqualTo("/accounts")));
+    }
+
     @Test
     void authenticatesOnceAndReusesTheApiKey() {
         stubItem();
@@ -276,6 +323,41 @@ class PluggyFinancialDataProviderTest {
         assertThat(bill.minimumPayment()).isEqualTo(Money.of("126.88"));
     }
 
+    /** Some banks (seen through the MeuPluggy connector) send the card's due date with no time: it used to fail the whole list. */
+    @Test
+    void readsACardWhoseDueDateIsAPlainDate() {
+        pluggy.stubFor(get(urlPathEqualTo("/accounts")).withQueryParam("itemId", equalTo(ITEM_ID))
+                .willReturn(okJson("""
+                        {"page": 1, "total": 1, "totalPages": 1, "results": [{
+                          "id": "acc-card", "itemId": "%s", "type": "CREDIT", "subtype": "CREDIT_CARD",
+                          "number": "1234", "name": "Cartão", "balance": 35.99, "currencyCode": "BRL",
+                          "creditData": {"creditLimit": 1000, "availableCreditLimit": 964.01,
+                                         "balanceDueDate": "2026-12-10", "balanceCloseDate": null}}]}
+                        """.formatted(ITEM_ID))));
+
+        ProviderAccount card = provider.listAccounts(ITEM_ID).getFirst();
+
+        assertThat(card.kind()).isEqualTo(AccountKind.CREDIT_CARD);
+        assertThat(card.creditLimit()).isEqualTo(Money.of("1000"));
+        assertThat(card.availableCredit()).isEqualTo(Money.of("964.01"));
+    }
+
+    /** A plain date is the calendar day itself: it must not move to the day before in Brazil's time zone. */
+    @Test
+    void readsBillDatesSentAsPlainDatesOnTheSameDay() {
+        pluggy.stubFor(get(urlPathEqualTo("/bills")).withQueryParam("accountId", equalTo("acc-card"))
+                .willReturn(okJson("""
+                        {"page": 1, "total": 1, "totalPages": 1, "results": [{
+                          "id": "bill-1", "dueDate": "2026-12-10", "billClosingDate": "2026-12-03",
+                          "totalAmount": 35.99, "totalAmountCurrencyCode": "BRL", "minimumPaymentAmount": null}]}
+                        """)));
+
+        ProviderBill bill = provider.listBills("acc-card").getFirst();
+
+        assertThat(bill.dueDate()).isEqualTo(LocalDate.parse("2026-12-10"));
+        assertThat(bill.closingDate()).isEqualTo(LocalDate.parse("2026-12-03"));
+    }
+
     @Test
     void readsEveryPageOfInvestments() {
         pluggy.stubFor(get(urlPathEqualTo("/investments")).withQueryParam("page", equalTo("1"))
@@ -342,6 +424,22 @@ class PluggyFinancialDataProviderTest {
                 pluggy.baseUrl(), clientId, clientSecret, Duration.ofSeconds(10), Duration.ofHours(2));
         RestClient restClient = PluggyConfig.restClient(RestClient.builder(), properties);
         return new PluggyFinancialDataProvider(new PluggyClient(restClient, properties, clock));
+    }
+
+    private void stubMeuPluggyItem() {
+        pluggy.stubFor(get(urlEqualTo("/items/" + ITEM_ID)).willReturn(okJson(fixture("item.json")
+                .replace("\"id\": 612", "\"id\": 200")
+                .replace("\"name\": \"Nubank\"", "\"name\": \"MeuPluggy\"")
+                .replace("212.svg", "200.svg"))));
+    }
+
+    private static String accountsOf(String transferNumber) {
+        return """
+                {"page": 1, "total": 1, "totalPages": 1, "results": [{
+                  "id": "acc-1", "itemId": "%s", "type": "BANK", "subtype": "CHECKING_ACCOUNT",
+                  "number": "12345-6", "name": "Conta Corrente", "balance": 10, "currencyCode": "BRL",
+                  "bankData": {"transferNumber": "%s", "closingBalance": 10}}]}
+                """.formatted(ITEM_ID, transferNumber);
     }
 
     private void stubItem() {

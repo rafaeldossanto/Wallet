@@ -374,3 +374,11 @@ atualizado: 2026-10-19
 - Repositório público: nomes reais saíram das fixtures e dos padrões; o nome do dono vem de
   `WALLET_OWNER_NAME`, no ambiente de quem roda.
 - **v0.1.7** (build 8) lançada com o modo pessoal. O pareamento do tablet fica para a próxima.
+- Contas reais pelo MeuPluggy: duas das três conexões falhavam na primeira sincronização porque o
+  vencimento do cartão vinha como data pura (`2026-12-10`) e o core só lia timestamp. Toda data da
+  Pluggy agora aceita data pura como o próprio dia (`@PluggyDate`).
+- Conexões do MeuPluggy mostram o banco real (nome e logo da Pluggy), descoberto pelo código COMPE
+  das contas; a regra fica em `MeuPluggyInstitutions`, e a sincronização mantém o nome atualizado
+  mesmo quando não há dado novo.
+- Testes do core sobem um Postgres só (de 9 min e 15 containers para menos de 3 min e 1).
+- **v0.1.8** (build 9) lançada com essas correções.

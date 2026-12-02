@@ -111,9 +111,11 @@ public class SyncService {
             return SyncOutcome.failed("connection.needs_attention");
         }
         if (ProviderItemStatus.UPDATING.equals(item.status())) {
+            registry.recordInstitution(connectionId, item.institutionName(), item.institutionImageUrl());
             return SyncOutcome.skipped("provider.updating");
         }
         if (SyncTrigger.SCHEDULED.equals(trigger) && nothingNew(connection, item)) {
+            registry.recordInstitution(connectionId, item.institutionName(), item.institutionImageUrl());
             return SyncOutcome.skipped("sync.nothing_new");
         }
 
