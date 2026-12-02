@@ -112,6 +112,11 @@ public class CoreApi {
         return client.post(CoreRouteGroup.AUTH, "/internal/auth/login", request, new ParameterizedTypeReference<>() {});
     }
 
+    /** The personal mode's sign-in: no body, and the answer has no refresh token. */
+    public CoreTokens personal() {
+        return client.post(CoreRouteGroup.AUTH, "/internal/auth/personal", null, new ParameterizedTypeReference<>() {});
+    }
+
     public CoreTokens refresh(String refreshToken) {
         return client.post(CoreRouteGroup.AUTH, "/internal/auth/refresh", new RefreshRequest(refreshToken), new ParameterizedTypeReference<>() {});
     }

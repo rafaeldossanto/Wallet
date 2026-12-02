@@ -26,14 +26,14 @@ void main() {
       bff.error('POST', '/api/auth/login', 401, 'auth.invalid_credentials');
       await openApp(tester, storedRefreshToken: null);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'rafael@example.com');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana@example.com');
       await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'errada123');
       await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
       await tester.pumpAndSettle();
 
       expect(find.text('E-mail ou senha incorretos. Se você acabou de criar a conta, abra antes o link que enviamos para o seu e-mail.'),
           findsOneWidget);
-      expect(bff.calls('POST', '/api/auth/login').single.data, {'email': 'rafael@example.com', 'password': 'errada123'});
+      expect(bff.calls('POST', '/api/auth/login').single.data, {'email': 'ana@example.com', 'password': 'errada123'});
     });
 
     testWidgets('a good login lands on the overview', (tester) async {
@@ -48,12 +48,12 @@ void main() {
       bff.json('GET', '/api/home', Fixtures.home());
       await openApp(tester, storedRefreshToken: null);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'rafael@example.com');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana@example.com');
       await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'certa1234');
       await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Olá, Rafael!'), findsOneWidget);
+      expect(find.text('Olá, Ana!'), findsOneWidget);
     });
   });
 
@@ -80,12 +80,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'rafael@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana@example.com');
     await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'certa1234');
     await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Olá, Rafael!'), findsOneWidget);
+    expect(find.text('Olá, Ana!'), findsOneWidget);
   });
 
   group('overview', () {

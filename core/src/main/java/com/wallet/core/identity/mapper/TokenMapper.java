@@ -18,4 +18,9 @@ public class TokenMapper {
                 refreshToken.value(),
                 refreshToken.expiresAt());
     }
+
+    /** Access token only, for the personal mode: it has no refresh token, the app asks for a new access token instead. */
+    public TokenResponse toResponse(IssuedAccessToken accessToken) {
+        return new TokenResponse(accessToken.value(), BEARER, accessToken.ttl().toSeconds(), null, null);
+    }
 }

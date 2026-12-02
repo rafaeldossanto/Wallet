@@ -38,19 +38,19 @@ void main() {
       await session.restore();
 
       expect(session.status, SessionStatus.signedIn);
-      expect(session.user!.firstName, 'Rafael');
+      expect(session.user!.firstName, 'Ana');
       expect(store.token, 'refresh-2');
       expect(bff.calls('POST', '/api/auth/refresh').single.data, {'refreshToken': 'refresh-1'});
       expect(bff.calls('POST', '/api/auth/refresh').single.headers[ApiClient.clientHeader], 'mobile');
     });
 
-    test('without a stored token there is nothing to ask', () async {
+    test('without a stored token there is nothing to ask but the personal mode', () async {
       store.token = null;
 
       await session.restore();
 
       expect(session.status, SessionStatus.signedOut);
-      expect(bff.requests, isEmpty);
+      expect([for (final request in bff.requests) request.path], ['/api/auth/personal']);
     });
 
     test('a refused token is forgotten', () async {

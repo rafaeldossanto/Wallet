@@ -292,6 +292,18 @@ abstract class AppLocalizations {
   /// **'Alterar'**
   String get serverChange;
 
+  /// No description provided for @notPairedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este aparelho ainda não tem acesso'**
+  String get notPairedTitle;
+
+  /// No description provided for @notPairedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra o Wallet no PC para liberar este aparelho.'**
+  String get notPairedBody;
+
   /// No description provided for @serverDialogTitle.
   ///
   /// In pt, this message translates to:
@@ -2211,6 +2223,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sólido'**
   String get settingsWindowSolid;
+
+  /// No description provided for @errorPersonalModeAmbiguous.
+  ///
+  /// In pt, this message translates to:
+  /// **'O modo pessoal precisa de exatamente uma conta no banco.'**
+  String get errorPersonalModeAmbiguous;
+
+  /// No description provided for @errorNetworkNotLocal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este servidor só atende aparelhos da sua rede.'**
+  String get errorNetworkNotLocal;
+
+  /// No description provided for @errorNetworkHostNotAllowed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use o endereço IP do PC ou localhost para falar com o Wallet.'**
+  String get errorNetworkHostNotAllowed;
 
   /// No description provided for @errorNetworkUnreachable.
   ///

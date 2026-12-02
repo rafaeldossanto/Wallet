@@ -7,7 +7,7 @@ plugins {
 }
 
 // The release key. Android installs a new APK over the old one only when both carry the same key,
-// so every release build must use this one. It never enters git: on Rafael's PC it is in
+// so every release build must use this one. It never enters git: on the owner's PC it is in
 // ~/.wallet/android, in CI it comes from repository secrets (README, "App no tablet Android").
 // Either the four ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
 // ANDROID_KEY_PASSWORD, or ANDROID_KEY_PROPERTIES with the path of a key.properties (storeFile,

@@ -7,7 +7,7 @@ const _lime = Color(0xFFD4F34A);
 const _blue = Color(0xFF3D5AFE);
 const _white = Color(0xFFFFFFFF);
 
-/// The app's icon (stacked cards, chosen by Rafael on 2026-10-12) inside the app: the sign-in
+/// The app's icon (stacked cards, chosen by the owner on 2026-10-12) inside the app: the sign-in
 /// screens and the rail. Drawn, not an image, so it is sharp at any size and matches the icon
 /// files exactly: `tool/render_app_icon_test.dart` paints them with [paintWalletIcon] too.
 class WalletLogo extends StatelessWidget {

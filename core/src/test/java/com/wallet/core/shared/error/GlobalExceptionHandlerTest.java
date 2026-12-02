@@ -106,16 +106,16 @@ class GlobalExceptionHandlerTest {
                 .contains("java.lang.IllegalStateException")
                 .contains("Caused by: org.springframework.dao.DataIntegrityViolationException")
                 .contains("GlobalExceptionHandlerTest$FakeController.leaky")
-                .doesNotContain("rafael@example.com")
+                .doesNotContain("ana@example.com")
                 .doesNotContain("already exists");
     }
 
     @Test
     void aTraceIdThatIsNotOursIsNotLogged(CapturedOutput output) throws Exception {
-        mockMvc.perform(get("/fake/boom").header("X-Trace-Id", "rafael@example.com"))
+        mockMvc.perform(get("/fake/boom").header("X-Trace-Id", "ana@example.com"))
                 .andExpect(status().isInternalServerError());
 
-        assertThat(output.getAll()).contains("[EXCEPTION] Unexpected error, trace -").doesNotContain("rafael@example.com");
+        assertThat(output.getAll()).contains("[EXCEPTION] Unexpected error, trace -").doesNotContain("ana@example.com");
     }
 
     @Test
@@ -212,8 +212,8 @@ class GlobalExceptionHandlerTest {
 
         @GetMapping("/leaky")
         public String leaky() {
-            throw new IllegalStateException("could not save rafael@example.com",
-                    new DataIntegrityViolationException("ERROR: Key (email)=(rafael@example.com) already exists"));
+            throw new IllegalStateException("could not save ana@example.com",
+                    new DataIntegrityViolationException("ERROR: Key (email)=(ana@example.com) already exists"));
         }
 
         @GetMapping("/boom")

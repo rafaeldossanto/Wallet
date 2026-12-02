@@ -11,11 +11,15 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.wallet.bff.config.GatewayKey;
+import com.wallet.bff.config.LocalNetworkOnlyFilter;
+import com.wallet.bff.config.PersonalModeRoutesFilter;
 import com.wallet.bff.config.RequestBodyLimitFilter;
 import com.wallet.bff.trace.TraceIdFilter;
 import com.wallet.bff.client.CoreCallGuards;
 import com.wallet.bff.client.CoreRouteGroup;
+import jakarta.servlet.Filter;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -24,6 +28,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
@@ -74,11 +80,18 @@ public abstract class BffTestSupport {
     @Autowired
     private RequestBodyLimitFilter requestBodyLimitFilter;
 
+    /** Only in the personal mode (the tests turn it off, see {@code config/application.yaml} in the test resources). */
+    @Autowired
+    private ObjectProvider<LocalNetworkOnlyFilter> localNetworkOnlyFilter;
+
+    @Autowired
+    private ObjectProvider<PersonalModeRoutesFilter> personalModeRoutesFilter;
+
     protected MockMvc mockMvc;
 
     /**
-     * {@code springSecurity()} only brings the security chain; the trace and body size filters are
-     * added by hand, ahead of it, the same order the server uses.
+     * {@code springSecurity()} only brings the security chain; the trace, body size and (in the personal
+     * mode) local network and routes filters are added by hand, ahead of it, the same order the server uses.
      */
     @BeforeEach
     void resetFakeCore() {
@@ -87,8 +100,13 @@ public abstract class BffTestSupport {
         for (CoreRouteGroup group : CoreRouteGroup.values()) {
             coreCallGuards.circuit(group).reset();
         }
+        List<Filter> filters = new ArrayList<>();
+        filters.add(traceIdFilter);
+        localNetworkOnlyFilter.ifAvailable(filters::add);
+        filters.add(requestBodyLimitFilter);
+        personalModeRoutesFilter.ifAvailable(filters::add);
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
-                .addFilters(traceIdFilter, requestBodyLimitFilter)
+                .addFilters(filters.toArray(new Filter[0]))
                 .apply(springSecurity())
                 .build();
     }

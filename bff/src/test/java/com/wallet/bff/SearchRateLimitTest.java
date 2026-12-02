@@ -26,16 +26,16 @@ class SearchRateLimitTest extends BffTestSupport {
     @Test
     void textSearchesHaveALowerLimitOfTheirOwn() throws Exception {
         CORE.stubFor(WireMock.get(urlPathEqualTo("/internal/transactions")).willReturn(okJson(PAGE)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
-        search(rafael, "padaria").andExpect(status().isOk());
-        search(rafael, "mercado").andExpect(status().isOk());
-        search(rafael, "farmacia")
+        search(ana, "padaria").andExpect(status().isOk());
+        search(ana, "mercado").andExpect(status().isOk());
+        search(ana, "farmacia")
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
                 .andExpect(jsonPath("$.code").value("rate_limit.exceeded"));
 
-        statement(rafael).andExpect(status().isOk());
+        statement(ana).andExpect(status().isOk());
         search(bearer(UUID.randomUUID()), "farmacia").andExpect(status().isOk());
         CORE.verify(4, getRequestedFor(urlPathEqualTo("/internal/transactions")));
     }
@@ -44,10 +44,10 @@ class SearchRateLimitTest extends BffTestSupport {
     @Test
     void aBlankQueryIsThePlainStatement() throws Exception {
         CORE.stubFor(WireMock.get(urlPathEqualTo("/internal/transactions")).willReturn(okJson(PAGE)));
-        String rafael = bearer(UUID.randomUUID());
+        String ana = bearer(UUID.randomUUID());
 
         for (int attempt = 0; attempt < 4; attempt++) {
-            search(rafael, " ").andExpect(status().isOk());
+            search(ana, " ").andExpect(status().isOk());
         }
     }
 

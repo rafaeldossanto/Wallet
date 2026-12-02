@@ -5,6 +5,7 @@ import com.wallet.core.provider.ProviderCallReason;
 import com.wallet.core.provider.ProviderWebhooks;
 import com.wallet.core.provider.RegisteredWebhook;
 import com.wallet.core.provider.config.ProviderWebhookProperties;
+import com.wallet.core.shared.security.PersonalModeProperties;
 import com.wallet.core.shared.security.ProductionProfile;
 import com.wallet.core.shared.web.PublicUrl;
 import lombok.extern.slf4j.Slf4j;
@@ -39,11 +40,14 @@ public class WebhookRegistration {
 
     private final ProviderWebhooks webhooks;
     private final ProviderWebhookProperties properties;
+    private final PersonalModeProperties personalMode;
     private final Environment environment;
 
-    public WebhookRegistration(ProviderWebhooks webhooks, ProviderWebhookProperties properties, Environment environment) {
+    public WebhookRegistration(ProviderWebhooks webhooks, ProviderWebhookProperties properties,
+                               PersonalModeProperties personalMode, Environment environment) {
         this.webhooks = webhooks;
         this.properties = properties;
+        this.personalMode = personalMode;
         this.environment = environment;
     }
 
@@ -51,8 +55,16 @@ public class WebhookRegistration {
     public record Report(int created, int updated) {
     }
 
-    /** @throws IllegalStateException when the secret or the public address is missing or unsafe, before any call */
+    /**
+     * @throws IllegalStateException when the personal mode is on (registering would publish an address at the
+     *                               provider, and nothing leaves the machine in that mode), or when the secret or
+     *                               the public address is missing or unsafe, before any call
+     */
     public Report register() {
+        if (personalMode.enabled()) {
+            throw new IllegalStateException("The personal mode does not register webhooks: it would publish an address at "
+                    + "the provider, and nothing leaves your machine in that mode. Set WALLET_PERSONAL_MODE=false to run this");
+        }
         String secret = secret();
         String url = PublicUrl.resolve(properties.baseUrl(), ProductionProfile.isActive(environment)) + PATH;
         Map<String, String> headers = Map.of(SECRET_HEADER, secret);

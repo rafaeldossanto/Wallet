@@ -84,7 +84,7 @@ class OverviewScreen extends StatelessWidget {
   }
 }
 
-/// `Olá, Rafael!` and today's date; refresh, and on phones the theme switch (the rail has it
+/// `Olá, Ana!` and today's date; refresh, and on phones the theme switch (the rail has it
 /// on larger screens).
 class _Header extends StatelessWidget {
   const _Header();

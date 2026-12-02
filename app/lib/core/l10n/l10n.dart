@@ -23,6 +23,9 @@ extension ErrorMessages on AppLocalizations {
   String errorMessage(ApiException error, {DateTime? now}) => switch (error.code) {
         ApiException.networkUnreachable => errorNetworkUnreachable,
         ApiException.networkTimeout => errorNetworkTimeout,
+        'auth.personal_mode_ambiguous' => errorPersonalModeAmbiguous,
+        'network.not_local' => errorNetworkNotLocal,
+        'network.host_not_allowed' => errorNetworkHostNotAllowed,
         'auth.invalid_credentials' => errorInvalidCredentials,
         'auth.wrong_password' => errorWrongPassword,
         'auth.locked' => _locked(error.lockedUntil, now ?? DateTime.now()),

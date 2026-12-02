@@ -19,8 +19,8 @@ void main() {
 
   Map<String, Object?> me({bool twoFactorEnabled = false}) => {
         'id': '6f1c2a9e-0000-4000-8000-000000000099',
-        'email': 'rafael@example.com',
-        'displayName': 'Rafael Santos',
+        'email': 'ana@example.com',
+        'displayName': 'Ana Souza',
         'createdAt': '2026-09-01T12:00:00Z',
         'twoFactorEnabled': twoFactorEnabled,
       };
@@ -60,11 +60,11 @@ void main() {
 
       await tester.tap(find.text('Esqueci minha senha'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), ' rafael@example.com ');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), ' ana@example.com ');
       await tester.tap(find.widgetWithText(FilledButton, 'Enviar o link'));
       await tester.pumpAndSettle();
 
-      expect(bff.calls('POST', '/api/auth/password/forgot').single.data, {'email': 'rafael@example.com'});
+      expect(bff.calls('POST', '/api/auth/password/forgot').single.data, {'email': 'ana@example.com'});
       expect(find.text('Se houver uma conta com esse e-mail, enviamos um link para criar uma senha nova.'),
           findsOneWidget);
       await tester.tap(find.text('Voltar para entrar'));
@@ -77,7 +77,7 @@ void main() {
       await tester.tap(find.text('Esqueci minha senha'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'rafael');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana');
       await tester.tap(find.widgetWithText(FilledButton, 'Enviar o link'));
       await tester.pumpAndSettle();
 
@@ -91,7 +91,7 @@ void main() {
       await tester.tap(find.text('Esqueci minha senha'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'rafael@example.com');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana@example.com');
       await tester.tap(find.widgetWithText(FilledButton, 'Enviar o link'));
       await tester.pumpAndSettle();
 

@@ -44,6 +44,8 @@
   "serverLine": "Servidor: {address}",
   "@serverLine": {"placeholders": {"address": {"type": "String"}}},
   "serverChange": "Alterar",
+  "notPairedTitle": "Este aparelho ainda não tem acesso",
+  "notPairedBody": "Abra o Wallet no PC para liberar este aparelho.",
   "serverDialogTitle": "Endereço do servidor",
   "serverDialogHelp": "No celular, use o endereço do computador onde o Wallet está rodando, na mesma rede Wi-Fi. Exemplo: 192.168.0.10:8080.",
   "serverFieldLabel": "Endereço",
@@ -420,6 +422,9 @@
   "settingsWindowTranslucent": "Translúcido",
   "settingsWindowSolid": "Sólido",
 
+  "errorPersonalModeAmbiguous": "O modo pessoal precisa de exatamente uma conta no banco.",
+  "errorNetworkNotLocal": "Este servidor só atende aparelhos da sua rede.",
+  "errorNetworkHostNotAllowed": "Use o endereço IP do PC ou localhost para falar com o Wallet.",
   "errorNetworkUnreachable": "Sem conexão com o servidor. Confira sua internet.",
   "errorNetworkTimeout": "O servidor demorou para responder. Tente de novo.",
   "errorInvalidCredentials": "E-mail ou senha incorretos. Se você acabou de criar a conta, abra antes o link que enviamos para o seu e-mail.",

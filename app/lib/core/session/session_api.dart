@@ -62,7 +62,7 @@ class UserProfile {
 
   String get firstName => displayName.trim().split(RegExp(r'\s+')).first;
 
-  /// `RS` for Rafael Santos; one letter for a single name.
+  /// `AS` for Ana Souza; one letter for a single name.
   String get initials {
     final words = displayName.trim().split(RegExp(r'\s+')).where((word) => word.isNotEmpty).toList();
     if (words.isEmpty) {
@@ -126,6 +126,10 @@ class SessionApi {
   Future<List<String>> renewRecoveryCodes(String password, String code) async =>
       Json.of(await _api.post('/api/me/two-factor/recovery-codes', body: {'password': password, 'code': code}))
           .strings('recoveryCodes');
+
+  /// The personal mode's sign-in: no body, no password. The BFF opens it only for the PC itself (the others get
+  /// 403 `auth.device_not_paired`) and the answer has the access token only; 404 means the mode is off.
+  Future<SessionTokens> personal() async => SessionTokens.fromJson(Json.of(await _api.post('/api/auth/personal')));
 
   /// Mobile sends the stored token; the web sends nothing and the browser adds the cookie.
   Future<SessionTokens> refresh(String? refreshToken) async => SessionTokens.fromJson(Json.of(

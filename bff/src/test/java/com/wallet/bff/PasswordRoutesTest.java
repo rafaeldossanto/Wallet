@@ -42,13 +42,13 @@ class PasswordRoutesTest extends BffTestSupport {
     void forgotPasswordAnswers202WithNoBodyAndNeedsNoSession() throws Exception {
         CORE.stubFor(WireMock.post(urlEqualTo("/internal/auth/password/forgot")).willReturn(aResponse().withStatus(202)));
 
-        perform(post("/api/auth/password/forgot"), "{\"email\":\"rafael@example.com\"}")
+        perform(post("/api/auth/password/forgot"), "{\"email\":\"ana@example.com\"}")
                 .andExpect(status().isAccepted())
                 .andExpect(content().string(""));
 
         CORE.verify(postRequestedFor(urlEqualTo("/internal/auth/password/forgot"))
                 .withHeader(HttpHeaders.AUTHORIZATION, absent())
-                .withRequestBody(equalToJson("{\"email\":\"rafael@example.com\"}")));
+                .withRequestBody(equalToJson("{\"email\":\"ana@example.com\"}")));
     }
 
     /** The core scopes the cleared lockout to this address. */

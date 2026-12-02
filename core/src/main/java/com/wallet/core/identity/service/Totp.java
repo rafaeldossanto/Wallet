@@ -76,7 +76,7 @@ public class Totp {
 
     /**
      * The {@code otpauth://} URI of the QR code (Google's Key Uri Format, which every app reads):
-     * {@code otpauth://totp/Wallet:rafael@example.com?secret=...&issuer=Wallet}.
+     * {@code otpauth://totp/Wallet:ana@example.com?secret=...&issuer=Wallet}.
      */
     public String uri(String issuer, String account, String base32Secret) {
         String label = encode(issuer) + ":" + encode(account);

@@ -32,7 +32,7 @@ final class IdentityClient {
     }
 
     static String uniqueEmail() {
-        return "rafael+" + UUID.randomUUID() + "@example.com";
+        return "ana+" + UUID.randomUUID() + "@example.com";
     }
 
     /** Signed up and confirmed through the e-mailed link, ready to sign in with {@link #PASSWORD}. */
@@ -45,7 +45,7 @@ final class IdentityClient {
 
     ResultActions register(String email, String password) throws Exception {
         return json(post("/internal/auth/register"),
-                "{\"email\":\"%s\",\"password\":\"%s\",\"displayName\":\"Rafael\",\"acceptTerms\":true}".formatted(email, password));
+                "{\"email\":\"%s\",\"password\":\"%s\",\"displayName\":\"Ana\",\"acceptTerms\":true}".formatted(email, password));
     }
 
     ResultActions login(String email, String password) throws Exception {

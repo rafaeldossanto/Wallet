@@ -2,7 +2,9 @@ package com.wallet.bff.service;
 
 import com.wallet.bff.auth.ClientType;
 import com.wallet.bff.cache.ScreenCache;
+import com.wallet.bff.auth.LocalAddresses;
 import com.wallet.bff.client.CoreApi;
+import com.wallet.bff.config.PersonalModeProperties;
 import com.wallet.bff.exception.BffException;
 import com.wallet.bff.exception.CoreErrorException;
 import com.wallet.bff.model.dto.request.AccountDeletionRequest;
@@ -27,6 +29,7 @@ public class AuthService {
     private final CoreApi coreApi;
     private final SessionDelivery delivery;
     private final ScreenCache cache;
+    private final PersonalModeProperties personalMode;
 
     public void register(RegisterRequest request) {
         coreApi.register(request);
@@ -46,6 +49,23 @@ public class AuthService {
 
     public SessionResponse login(ClientType client, LoginRequest request, HttpServletResponse response) {
         return delivery.deliver(client, coreApi.login(request), response);
+    }
+
+    /**
+     * The personal mode's sign-in: no password, so it opens only for the machine itself. A device on the
+     * local network gets {@code auth.device_not_paired} (the answer that sends it to be paired). The answer
+     * has the access token only, for every app and no cookie.
+     *
+     * @param remoteAddress the connection's own address, never one a header gave
+     */
+    public SessionResponse personal(String remoteAddress) {
+        if (!personalMode.enabled()) {
+            throw new BffException(HttpStatus.NOT_FOUND, "auth.personal_mode_off", "The personal mode is off");
+        }
+        if (!LocalAddresses.isLoopback(remoteAddress)) {
+            throw new BffException(HttpStatus.FORBIDDEN, "auth.device_not_paired", "This device is not paired with the Wallet");
+        }
+        return delivery.deliverAccessOnly(coreApi.personal());
     }
 
     /** A refused refresh on the web also drops the cookie, so the browser stops sending a dead token. */

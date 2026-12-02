@@ -53,6 +53,6 @@ class RateLimitBehindProxyTest extends BffTestSupport {
                 .header("X-Forwarded-For", forwardedFor)
                 .header("X-Wallet-Client", "mobile")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"rafael@example.com\",\"password\":\"secret-password\"}"));
+                .content("{\"email\":\"ana@example.com\",\"password\":\"secret-password\"}"));
     }
 }

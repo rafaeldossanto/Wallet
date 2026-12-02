@@ -39,21 +39,21 @@ class WaitlistTest extends BffTestSupport {
     void aSubscriptionIsRelayedToTheCoreWithoutTheConsent() throws Exception {
         CORE.stubFor(WireMock.post(urlEqualTo(SUBSCRIBE)).willReturn(aResponse().withStatus(202)));
 
-        json(post("/api/waitlist"), "198.51.100.1", "{\"email\":\"rafael@example.com\",\"consent\":true}")
+        json(post("/api/waitlist"), "198.51.100.1", "{\"email\":\"ana@example.com\",\"consent\":true}")
                 .andExpect(status().isAccepted())
                 .andExpect(content().string(""));
 
         CORE.verify(postRequestedFor(urlEqualTo(SUBSCRIBE))
                 .withHeader(HttpHeaders.AUTHORIZATION, absent())
-                .withRequestBody(equalToJson("{\"email\":\"rafael@example.com\"}")));
+                .withRequestBody(equalToJson("{\"email\":\"ana@example.com\"}")));
     }
 
     @Test
     void withoutTheConsentNothingReachesTheCore() throws Exception {
-        json(post("/api/waitlist"), "198.51.100.2", "{\"email\":\"rafael@example.com\",\"consent\":false}")
+        json(post("/api/waitlist"), "198.51.100.2", "{\"email\":\"ana@example.com\",\"consent\":false}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation.failed"));
-        json(post("/api/waitlist"), "198.51.100.2", "{\"email\":\"rafael@example.com\"}")
+        json(post("/api/waitlist"), "198.51.100.2", "{\"email\":\"ana@example.com\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("validation.failed"));
 
@@ -133,7 +133,7 @@ class WaitlistTest extends BffTestSupport {
     void fiveRequestsAnHourPerAddress() throws Exception {
         CORE.stubFor(WireMock.post(urlEqualTo(SUBSCRIBE)).willReturn(aResponse().withStatus(202)));
         CORE.stubFor(WireMock.post(urlEqualTo(UNSUBSCRIBE)).willReturn(aResponse().withStatus(204)));
-        String body = "{\"email\":\"rafael@example.com\",\"consent\":true}";
+        String body = "{\"email\":\"ana@example.com\",\"consent\":true}";
 
         for (int attempt = 0; attempt < 4; attempt++) {
             json(post("/api/waitlist"), "198.51.100.9", body).andExpect(status().isAccepted());

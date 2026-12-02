@@ -1,5 +1,5 @@
 // Renders the app icon (stacked cards: the banks and cards gathered in one place, picked by
-// Rafael on 2026-10-12) into every icon file of the web, Android and iOS builds, keeping each
+// the owner on 2026-10-12) into every icon file of the web, Android and iOS builds, keeping each
 // file's current pixel size, and into the Windows .ico (the executable's and the tray's).
 //
 // Regenerate, from app/:

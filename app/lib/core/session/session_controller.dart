@@ -10,6 +10,10 @@ enum SessionStatus {
 
   /// The check could not reach the BFF; a stored session may still be fine.
   unreachable,
+
+  /// Personal mode, and the BFF knows this device is on the network but has not paired it: nobody signs in
+  /// without a password here, so the app asks to open the Wallet on the PC to allow it.
+  notPaired,
   signedOut,
   signedIn,
 }
@@ -29,6 +33,13 @@ class SessionController extends ChangeNotifier {
   SignOutReason? _lastSignOutReason;
   Future<bool>? _renewing;
 
+  /// Personal mode: the BFF signed this device in as the owner, with no password and no refresh token.
+  /// A new access token comes from the same call, not from `/refresh`.
+  bool _isPersonal = false;
+
+  /// Why the last check came out [SessionStatus.unreachable], for the splash to say when it is more than "offline".
+  ApiException? _restoreError;
+
   /// A deletion went out and no answer said how it ended (offline, timeout, a 5xx).
   bool _deletionUnconfirmed = false;
 
@@ -40,13 +51,41 @@ class SessionController extends ChangeNotifier {
 
   UserProfile? get user => _user;
 
+  bool get isPersonal => _isPersonal;
+
+  ApiException? get restoreError => _restoreError;
+
   /// Why the last session ended, so the login screen can say it (expired, idle).
   SignOutReason? get lastSignOutReason => _lastSignOutReason;
 
-  /// Opening the app: trades the stored refresh token (or the web cookie) for a new session.
+  /// Opening the app: first asks for the personal mode's session (the PC opens straight away, a paired
+  /// device too); when the BFF says that mode is off, trades the stored refresh token (or the web cookie)
+  /// for a new session.
   Future<void> restore() async {
     _status = SessionStatus.restoring;
+    _restoreError = null;
     notifyListeners();
+    try {
+      final tokens = await _api.personal();
+      // No refresh token in this mode, and none from an earlier one is worth keeping.
+      await _store.clear();
+      _isPersonal = true;
+      await _start(tokens);
+      return;
+    } on ApiException catch (error) {
+      if (error.code == 'auth.device_not_paired') {
+        _isPersonal = false;
+        _setStatus(SessionStatus.notPaired);
+        return;
+      }
+      // A route that is not there (404) is a BFF that is off the mode, or older than it.
+      if (error.status != 404) {
+        _restoreError = error;
+        _setStatus(SessionStatus.unreachable);
+        return;
+      }
+    }
+    _isPersonal = false;
     final stored = await _store.readRefreshToken();
     if (!kIsWeb && stored == null) {
       _setStatus(SessionStatus.signedOut);
@@ -60,6 +99,7 @@ class SessionController extends ChangeNotifier {
         _setStatus(SessionStatus.signedOut);
       } else {
         // Offline, rate limited or the BFF is down: the stored session may still be good.
+        _restoreError = error;
         _setStatus(SessionStatus.unreachable);
       }
     }
@@ -149,6 +189,10 @@ class SessionController extends ChangeNotifier {
 
   Future<bool> _renew() async {
     try {
+      if (_isPersonal) {
+        _accessToken = (await _api.personal()).accessToken;
+        return true;
+      }
       final tokens = await _api.refresh(await _store.readRefreshToken());
       _accessToken = tokens.accessToken;
       if (tokens.refreshToken != null) {
@@ -156,7 +200,14 @@ class SessionController extends ChangeNotifier {
       }
       return true;
     } on ApiException catch (error) {
-      if (error.isUnauthorized) {
+      if (_isPersonal && error.code == 'auth.device_not_paired') {
+        // The PC no longer lets this device in: back to the screen that says so.
+        _dropSession();
+        _setStatus(SessionStatus.notPaired);
+      } else if (_isPersonal && error.status == 404) {
+        // The BFF was restarted out of the personal mode: the session is the ordinary one's to start.
+        await _end(SignOutReason.expired);
+      } else if (error.isUnauthorized) {
         // After a deletion nobody confirmed, a refused renewal is the account gone with its tokens.
         await _end(_deletionUnconfirmed ? SignOutReason.accountDeleted : SignOutReason.expired);
       }
@@ -165,10 +216,12 @@ class SessionController extends ChangeNotifier {
   }
 
   Future<void> signOut({SignOutReason reason = SignOutReason.requested}) async {
-    try {
-      await _api.logout(await _store.readRefreshToken());
-    } on ApiException {
-      // The session ends on this device anyway; the core expires the token on its own.
+    if (!_isPersonal) {
+      try {
+        await _api.logout(await _store.readRefreshToken());
+      } on ApiException {
+        // The session ends on this device anyway; the core expires the token on its own.
+      }
     }
     await _end(reason);
   }
@@ -219,9 +272,14 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _end(SignOutReason reason) async {
+  void _dropSession() {
     _accessToken = null;
     _user = null;
+    _isPersonal = false;
+  }
+
+  Future<void> _end(SignOutReason reason) async {
+    _dropSession();
     await _store.clear();
     _lastSignOutReason = reason;
     _deletionUnconfirmed = false;

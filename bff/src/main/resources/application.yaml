@@ -47,6 +47,14 @@ management:
           include: readinessState
 
 wallet:
+  personal-mode:
+    # The Wallet of one person on their own machine: the app opens with no sign-up or sign-in as the
+    # owner of the only account, and the BFF answers only this machine and the local network (403
+    # network.not_local to anyone else, /livez included). On by default; with SPRING_PROFILES_ACTIVE=prod
+    # it must be false (WALLET_PERSONAL_MODE=false), and it does not start with
+    # wallet.rate-limit.trusted-proxies set: behind a proxy every connection looks local. Same key in the core.
+    # Sign-up, sign-in, e-mail and password links, the waitlist and Pluggy's webhook answer 404 in this mode.
+    enabled: ${WALLET_PERSONAL_MODE:true}
   http:
     # Largest request body: a larger Content-Length is refused with 413 before anything reads it,
     # and a chunked body is cut at this size while it is read (RequestBodyLimitFilter).

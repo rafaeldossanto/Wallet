@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/not_paired_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/cards/presentation/cards_screen.dart';
@@ -24,6 +25,7 @@ GoRouter createRouter(SessionController session) => GoRouter(
       redirect: (context, state) => _redirect(session, state),
       routes: [
         GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
+        GoRoute(path: '/not-paired', builder: (context, state) => const NotPairedScreen()),
         GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
         GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
         GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
@@ -61,6 +63,9 @@ StatefulShellBranch _branch(String path, Widget Function(BuildContext context, G
 
 const _publicPaths = {'/login', '/register', '/forgot-password'};
 
+/// The screens a session that is not signed out has no business on: signing in leaves them.
+const _entryPaths = {..._publicPaths, '/splash', '/not-paired'};
+
 String? _redirect(SessionController session, GoRouterState state) {
   final path = state.matchedLocation;
   final from = state.uri.queryParameters['from'];
@@ -68,6 +73,8 @@ String? _redirect(SessionController session, GoRouterState state) {
     case SessionStatus.restoring:
     case SessionStatus.unreachable:
       return path == '/splash' ? null : _with('/splash', _returnTo(state));
+    case SessionStatus.notPaired:
+      return path == '/not-paired' ? null : '/not-paired';
     case SessionStatus.signedOut:
       if (_publicPaths.contains(path)) {
         return null;
@@ -79,7 +86,7 @@ String? _redirect(SessionController session, GoRouterState state) {
       }
       return _with('/login', path == '/splash' ? from : _returnTo(state));
     case SessionStatus.signedIn:
-      if (_publicPaths.contains(path) || path == '/splash') {
+      if (_entryPaths.contains(path)) {
         return from != null && from.startsWith('/') && !from.startsWith('//') ? from : '/home';
       }
       return null;
@@ -89,7 +96,7 @@ String? _redirect(SessionController session, GoRouterState state) {
 /// Where to come back to; the entry screens are not worth returning to.
 String? _returnTo(GoRouterState state) {
   final path = state.matchedLocation;
-  if (path == '/splash' || _publicPaths.contains(path)) {
+  if (_entryPaths.contains(path)) {
     return state.uri.queryParameters['from'];
   }
   return state.uri.toString();

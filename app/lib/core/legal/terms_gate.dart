@@ -19,7 +19,8 @@ class TermsGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
     final user = session.user;
-    final required = session.isSignedIn && user != null && user.termsAcceptanceRequired;
+    // The personal mode has no sign-up and nobody to ask: nothing was accepted and nothing is required.
+    final required = session.isSignedIn && !session.isPersonal && user != null && user.termsAcceptanceRequired;
     return Stack(children: [
       // Under the notice nothing takes focus or is read out: the keyboard and the screen reader stay in it.
       ExcludeFocus(excluding: required, child: ExcludeSemantics(excluding: required, child: child)),

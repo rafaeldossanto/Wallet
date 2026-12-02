@@ -1,0 +1,6 @@
+# The tests of the ordinary (server) mode: sign-in, sign-up, the waitlist and the webhook only exist with
+# the personal mode off, and the tests post from any address. The tests of the personal mode turn it on
+# in their own @SpringBootTest(properties = ...).
+wallet:
+  personal-mode:
+    enabled: false

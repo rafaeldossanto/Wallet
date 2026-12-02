@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
+import '../session/session_controller.dart';
 import 'app_lock.dart';
 
 /// Covers the whole app while [AppLock] is locked, and asks for the unlock as it appears.
@@ -36,8 +37,11 @@ class _LockScreenState extends State<LockScreen> {
               Text(l10n.lockTitle, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 24),
               FilledButton.icon(onPressed: _unlock, icon: const Icon(Icons.fingerprint), label: Text(l10n.lockUnlock)),
-              const SizedBox(height: 8),
-              TextButton(onPressed: () => context.read<AppLock?>()!.signOut(), child: Text(l10n.settingsSignOut)),
+              // The personal mode has no sign-in to go back to.
+              if (!context.watch<SessionController>().isPersonal) ...[
+                const SizedBox(height: 8),
+                TextButton(onPressed: () => context.read<AppLock?>()!.signOut(), child: Text(l10n.settingsSignOut)),
+              ],
             ],
           ),
         ),

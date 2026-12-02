@@ -30,7 +30,7 @@ void main() {
 
   Future<SavedFile> saveInMemory(String name, Uint8List bytes) async {
     saved.add((name, bytes));
-    return SavedFile(name: name, folder: r'C:\Users\rafael\Downloads');
+    return SavedFile(name: name, folder: r'C:\Users\ana\Downloads');
   }
 
   Future<void> openSettings(WidgetTester tester, {FileSaver? fileSaver}) async {
@@ -71,7 +71,7 @@ void main() {
     expect(saved, hasLength(1));
     expect(saved.single.$1, 'wallet-meus-dados-2026-10-23.json');
     expect(String.fromCharCodes(saved.single.$2), '{"schemaVersion":1,"banking":{"transactions":[]}}');
-    expect(find.text(r'Pronto: wallet-meus-dados-2026-10-23.json, salvo em C:\Users\rafael\Downloads'), findsOneWidget);
+    expect(find.text(r'Pronto: wallet-meus-dados-2026-10-23.json, salvo em C:\Users\ana\Downloads'), findsOneWidget);
   });
 
   testWidgets('where the browser decides the folder, the message is only the file name', (tester) async {

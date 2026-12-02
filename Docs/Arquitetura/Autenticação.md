@@ -1,6 +1,6 @@
 ---
 tags: [arquitetura, seguranca, auth]
-atualizado: 2026-10-23
+atualizado: 2026-12-01
 ---
 
 # Autenticação
@@ -257,6 +257,57 @@ Sem `WALLET_SMTP_HOST`, fora de produção o e-mail vai para o **log** com aviso
 desenvolvimento (a única exceção à regra de não logar token); com `SPRING_PROFILES_ACTIVE=prod` o
 core não sobe sem SMTP, sem `WALLET_MAIL_FROM` ou sem `WALLET_PUBLIC_URL` (https).
 
+## Modo pessoal (desde 2026-12-01)
+
+O Wallet de uma pessoa só, no próprio PC: abre direto, **sem cadastro nem login**, como dono da única
+conta. Chave `wallet.personal-mode.enabled` (`WALLET_PERSONAL_MODE`), **ligada por padrão fora de
+produção**, no core **e** no BFF (o mesmo valor nos dois). Quem liga contas bancárias reais ali precisa
+de uma garantia: nada sai para a internet, nem com a porta aberta no roteador ou com IPv6 público.
+
+**Guarda de produção.** Com `SPRING_PROFILES_ACTIVE=prod` e o modo ligado, nem o core nem o BFF sobem
+(`IllegalStateException` dizendo `WALLET_PERSONAL_MODE=false`), no padrão de `ConnectionConfig`. O
+`deploy/compose.yaml` passa `WALLET_PERSONAL_MODE: "false"` aos dois. O BFF também não sobe com o modo
+ligado e `WALLET_TRUSTED_PROXIES` preenchida: atrás de um proxy toda conexão parece local.
+
+**Entrada: `POST /api/auth/personal` (BFF) -> `POST /internal/auth/personal` (core).** Sem corpo.
+
+| Onde | Regra |
+|---|---|
+| BFF | Exige `X-Wallet-Client` como o login (`auth.client_required`). Modo desligado: 404 `auth.personal_mode_off`, sem chamar o core. Ligado: só se o endereço da conexão (`getRemoteAddr`, o par TCP de verdade: `forward-headers-strategy: none`) for **loopback**; senão 403 `auth.device_not_paired` (o tablet usa esse código para o pareamento, que vem depois). Repassa ao core e devolve só o access token para qualquer cliente, web incluído, **sem cookie**. |
+| Core | `PersonalModeService`. Desligado: 404 `auth.personal_mode_off`. **0 usuários:** cria o dono (nome em `WALLET_OWNER_NAME`, padrão `Rafael`; e-mail fixo `dono@wallet.local`; e-mail já confirmado; `password_hash` de 32 bytes aleatórios descartados, então o login por senha é impossível; termos **não** aceitos, nada falso é gravado). Duas chamadas ao mesmo tempo usam `INSERT ... ON CONFLICT (email) DO NOTHING` e relêem: sobra um usuário só. **1 usuário:** é o dono, mesmo uma conta antiga (os dados ficam). **2 ou mais:** 409 `auth.personal_mode_ambiguous` e log `[SECURITY]` só com a contagem. Sem senha, sem 2FA, sem `LoginThrottle`; grava o registro de acesso (`LOGIN`). |
+| Tokens | **Só o access token** (15 min); os campos de refresh vão nulos e nada de refresh token é criado. O app pede um access novo a cada 401, na mesma rota, com o mesmo single-flight. |
+
+**Filtro de rede local (`LocalNetworkOnlyFilter`, BFF).** Com o modo ligado é o primeiro filtro depois do
+`TraceIdFilter`, antes do limite de requisições e do limite de corpo, e vale para a porta pública inteira
+(`/livez` incluído). Aceita o endereço da conexão se for loopback (`127.0.0.0/8`, `::1`), IPv4 privado
+(`10/8`, `172.16/12`, `192.168/16`), link-local (`169.254/16`, `fe80::/10`) ou IPv6 ULA (`fc00::/7`);
+IPv4 dentro de IPv6 (`::ffff:a.b.c.d`) vale pelo IPv4. Qualquer outro: 403 `network.not_local`, log
+`[SECURITY]` sem o endereço e no máximo um por minuto (varredura não enche o log). Header
+`X-Forwarded-For` não conta: só a conexão. A regra mora em `LocalAddresses` (classe pura, testada).
+
+**Host pedido (DNS rebinding).** Depois do endereço de origem, o host do pedido (`getServerName`, o header
+`Host` sem a porta) tem de ser `localhost` (qualquer caixa) ou um IP literal (IPv4 com 4 números, ou IPv6 com ou
+sem colchetes); qualquer outro nome recebe 403 `network.host_not_allowed`, `/livez` incluído, sem resolver DNS.
+Sem isso, um site aberto no navegador do PC faz o próprio domínio resolver para `127.0.0.1`: a conexão vem do
+loopback e, para o navegador, é a mesma origem (sem CORS), então a página pegaria o token em
+`/api/auth/personal` e leria os dados. Efeito prático: no app, o servidor tem de ser `localhost` ou o IP do PC
+(`192.168.x.x:8080`), nunca um nome como `meu-pc.local`.
+
+**Rotas que não existem no modo pessoal** (`PersonalModeRoutesFilter`): respondem 404 `auth.personal_mode`
+sem chamar o core: cadastro, login, `email/confirm`, `email/resend`, `password/forgot`, `password/reset`,
+as páginas `/email/**` e `/password/**`, a lista de espera (rotas e páginas) e o webhook da Pluggy. `refresh`
+e `logout` ficam como estão. No core, o comando `--wallet.webhooks.register=true` **falha** com o modo ligado:
+registrar publicaria um endereço na Pluggy.
+
+**No app:** `restore()` tenta `/api/auth/personal` antes de tudo. 200 = `isPersonal` (apaga qualquer
+refresh token guardado e não guarda nenhum). 404 = modo desligado, segue o fluxo de sempre. 403
+`auth.device_not_paired` = tela `/not-paired` ("Este aparelho ainda não tem acesso", com o editor de
+"Servidor" e "Tentar de novo"). Sem rede, 429, 5xx, 409 `auth.personal_mode_ambiguous` ou 403
+`network.not_local` = "servidor inalcançável" (a tela diz o motivo nos dois últimos). Com `isPersonal` não há
+aceite de termos nem fim de sessão por inatividade, e Ajustes esconde e-mail, senha, 2FA, códigos de
+recuperação, sessão no navegador, "Sair" e "Excluir conta". O código de login, cadastro e "esqueci a senha"
+continua para o modo normal.
+
 ## Códigos de erro da identidade
 
 | Código | Status | Quando | O app diz |
@@ -274,6 +325,12 @@ core não sobe sem SMTP, sem `WALLET_MAIL_FROM` ou sem `WALLET_PUBLIC_URL` (http
 | `two_factor.invalid_code` | 422 | Primeiro código, ao ligar, não confere | "Confira o horário do celular..." |
 | `two_factor.not_set_up` / `already_enabled` / `not_enabled` | 409 | Ordem errada dos passos do 2FA | Frase própria |
 | `service.busy` | 503 | Rota cheia no BFF ou no core (bulkhead), com `Retry-After` | A mesma frase de `auth.busy` |
+| `auth.personal_mode_off` | 404 | `POST /api/auth/personal` com o modo pessoal desligado | O app segue o login normal |
+| `auth.personal_mode_ambiguous` | 409 | Modo pessoal com 2 ou mais contas no banco | "O modo pessoal precisa de exatamente uma conta no banco." |
+| `auth.personal_mode` | 404 | Rota do modo normal (cadastro, login, links, lista de espera, webhook) com o modo pessoal ligado | Não chega ao usuário |
+| `auth.device_not_paired` | 403 | Modo pessoal, aparelho da rede local que não é o próprio PC | Tela "Este aparelho ainda não tem acesso" |
+| `network.not_local` | 403 | Modo pessoal, conexão de fora do PC e da rede local (qualquer rota) | "Este servidor só atende aparelhos da sua rede." |
+| `network.host_not_allowed` | 403 | Modo pessoal, pedido cujo host é um nome que não seja `localhost` (qualquer rota) | "Use o endereço IP do PC ou localhost para falar com o Wallet." |
 | `auth.unauthenticated` | 401 | Sem token, token vencido, sem a audience certa, ou de usuário que não existe mais | Renova a sessão ou volta ao login |
 
 Sumiu: `auth.email_taken` no **cadastro** (era o 409 que revelava contas); o cadastro agora é

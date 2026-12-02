@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class QueuedEmailSenderTest {
 
-    private static final OutgoingEmail EMAIL = OutgoingEmail.of("rafael@example.com", "Assunto", "Texto", "test");
+    private static final OutgoingEmail EMAIL = OutgoingEmail.of("ana@example.com", "Assunto", "Texto", "test");
 
     private final List<OutgoingEmail> delivered = new ArrayList<>();
     private final QueuedEmailSender sender = new QueuedEmailSender(delivered::add, new SyncTaskExecutor());
@@ -64,7 +64,7 @@ class QueuedEmailSenderTest {
     @Test
     void aDeliveryFailureDoesNotReachTheCaller() {
         MailTransport refusing = email -> {
-            throw new MailDeliveryException("SMTP did not take the test e-mail", new RuntimeException("rafael@example.com"));
+            throw new MailDeliveryException("SMTP did not take the test e-mail", new RuntimeException("ana@example.com"));
         };
 
         assertThatCode(() -> new QueuedEmailSender(refusing, new SyncTaskExecutor()).send(EMAIL)).doesNotThrowAnyException();
@@ -88,7 +88,7 @@ class QueuedEmailSenderTest {
     @Test
     void sendNowThrowsWhenTheServerRefuses() {
         MailTransport refusing = email -> {
-            throw new MailDeliveryException("SMTP did not take the test e-mail", new RuntimeException("rafael@example.com"));
+            throw new MailDeliveryException("SMTP did not take the test e-mail", new RuntimeException("ana@example.com"));
         };
 
         assertThatThrownBy(() -> new QueuedEmailSender(refusing, new SyncTaskExecutor()).sendNow(EMAIL))
