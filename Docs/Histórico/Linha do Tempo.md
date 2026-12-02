@@ -391,3 +391,9 @@ atualizado: 2026-10-19
   (a mesma do Planejamento) e a barra de limite dos cartões só em azul, sobre cinza, com o "% usado"
   em cima. Entraram antes da tag.
 - **v0.1.9** (build 10) preparada com isso, a pedido do Rafael; a tag é ele quem cria.
+- O Rafael quer abrir o Wallet no iPhone fora de casa, sem depender do PC: o caminho é o servidor na
+  AWS, que ele sobe. Preparado o **servidor só do dono** (`WALLET_OWNER_ONLY`): cadastro fechado,
+  Meu Pluggy aceito e SMTP opcional em produção, e um comando que dá ao dono o e-mail e a senha
+  (a conta do modo pessoal não tem nenhum dos dois). O app aceita o endereço do servidor digitado só
+  pelo nome (vira `https://`) e, apontado para ele, o app de Windows não sobe os servidores locais.
+  Passo a passo, com a cópia do banco do PC, em [[Deploy]].

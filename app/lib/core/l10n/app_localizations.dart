@@ -2380,6 +2380,12 @@ abstract class AppLocalizations {
   /// **'Já existe uma conta com este e-mail.'**
   String get errorEmailTaken;
 
+  /// No description provided for @errorRegistrationClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este servidor é só do dono: o cadastro está fechado.'**
+  String get errorRegistrationClosed;
+
   /// No description provided for @errorSessionExpired.
   ///
   /// In pt, this message translates to:

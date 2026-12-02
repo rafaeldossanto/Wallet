@@ -46,6 +46,12 @@ server:
     max-swallow-size: ${wallet.http.max-body-size}
 
 wallet:
+  owner-only:
+    # A server of one person (the owner's Wallet on the internet, for their phone away from home):
+    # sign-up closed, the owner's e-mail and password set by a command on the server (see
+    # OwnerCredentialsRunner), and with SPRING_PROFILES_ACTIVE=prod the Meu Pluggy connection mode
+    # allowed and no SMTP server needed (the few e-mails go to the log). Off by default.
+    enabled: ${WALLET_OWNER_ONLY:false}
   personal-mode:
     # The Wallet of one person on their own machine: it opens without sign-up or sign-in, as the owner
     # of the only account (created on the first start), and the BFF answers only the machine itself

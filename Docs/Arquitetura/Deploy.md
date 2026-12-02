@@ -1,6 +1,6 @@
 ---
 tags: [arquitetura, deploy, infraestrutura]
-atualizado: 2026-10-24
+atualizado: 2026-12-02
 repo: Work/Wallet/deploy
 ---
 
@@ -158,6 +158,85 @@ Estando em `deploy/`, o compose acha o `.env` sozinho. Se `up` recusar com `pass
 2. `https://<domínio>` abre a landing. Entre na lista de espera com um e-mail seu: o e-mail de confirmação chega pelo SES.
 3. `https://app.<domínio>` abre o app. Crie a conta, confirme o e-mail e entre.
 4. Conectar banco: o widget da Pluggy Connect exige as credenciais de produção da Pluggy em `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET`.
+
+## Servidor só do dono (o celular fora de casa)
+
+Desde 2026-12-02, para o Rafael abrir o Wallet no iPhone fora de casa. É o mesmo deploy de cima, com
+três diferenças, todas ligadas por `WALLET_OWNER_ONLY=true`:
+
+- **O cadastro fica fechado** (`auth.registration_closed`). A única conta é a do dono, e o e-mail e a
+  senha dela são definidos por um comando no servidor, não por cadastro e link por e-mail.
+- **O Meu Pluggy é aceito** em produção (`WALLET_CONNECTION_MODE=MEU_PLUGGY`). Num servidor aberto
+  isso deixaria qualquer conta vincular um item sem dono; aqui só existe o dono.
+- **O SES fica opcional.** Sem `WALLET_SMTP_HOST`, os poucos e-mails (senha alterada, link de
+  redefinição) vão para o log do core: `docker compose logs core | grep -A20 MAIL`.
+
+O resto da produção continua igual: chaves de verdade, senha, segundo fator, bloqueio progressivo,
+HTTPS. O modo pessoal (entrar sem senha) segue desligado: no servidor, ele entregaria a conta a quem
+achasse o endereço.
+
+### Passo a passo
+
+1. **Instância:** os passos 1 a 4 de cima. Prefira uma máquina **x86** (t3.small ou Lightsail de 2 GB):
+   o build do app web usa o Flutter, que no Linux é feito para x86.
+2. **O `.env`** (passo 5), com estas escolhas:
+
+   ```bash
+   WALLET_OWNER_ONLY=true
+   WALLET_CONNECTION_MODE=MEU_PLUGGY
+   # WALLET_SMTP_* e WALLET_MAIL_FROM podem ficar vazios
+   PLUGGY_CLIENT_ID=...       # os mesmos da aplicação do Meu Pluggy que o PC usa
+   PLUGGY_CLIENT_SECRET=...
+   WALLET_DATA_KEY=...        # A MESMA do PC (a variável de ambiente do Windows)
+   ```
+
+   A `WALLET_DATA_KEY` tem de ser **a mesma do PC**: as descrições das transações e os nomes dos gastos
+   fixos estão cifrados com ela. Com outra chave, o banco copiado fica ilegível. O par JWT, a
+   `WALLET_GATEWAY_KEY` e a `POSTGRES_PASSWORD` podem ser novos.
+3. **Copiar o banco do PC** (gastos fixos, salário ajustado, histórico de saldos e de investimentos). O
+   servidor precisa estar na **mesma versão** do Wallet que o PC rodou por último, para as migrations
+   baterem. No PC, no PowerShell:
+
+   ```powershell
+   pg_dump -U wallet -h localhost -d wallet_dev --no-owner --no-privileges -f wallet-pc.sql
+   scp wallet-pc.sql ubuntu@<IP do servidor>:/tmp/
+   ```
+
+   No servidor, **antes** de subir o core (o core criaria um banco vazio):
+
+   ```bash
+   cd /opt/wallet/deploy
+   docker compose build
+   docker compose up -d postgres
+   docker compose exec -T postgres psql -U wallet -d wallet -v ON_ERROR_STOP=1 < /tmp/wallet-pc.sql
+   shred -u /tmp/wallet-pc.sql
+   docker compose up -d
+   ```
+
+   Sem cópia também funciona: as contas voltam a sincronizar pela Pluggy, só os gastos fixos e os
+   ajustes do Planejamento recomeçam do zero.
+4. **O seu e-mail e a sua senha:**
+
+   ```bash
+   docker compose run --rm -it -e WALLET_OWNER_EMAIL=voce@exemplo.com core \
+     --spring.main.web-application-type=none --wallet.owner.set-credentials=true
+   ```
+
+   Ele pede a senha duas vezes (de 8 a 128 caracteres; não aparece nem vai para o log) e sai. Com o
+   banco copiado, a conta do modo pessoal ganha o e-mail e a senha e mantém os dados; sem cópia, a conta
+   é criada. Rodar de novo troca a senha e derruba todas as sessões. Com duas contas ou mais no banco,
+   ele não mexe em nada.
+5. **Os apps:**
+   - **Agora, sem esperar uma versão nova:** na tela de entrada, "Servidor: … · Alterar" e digite
+     `app.<domínio>` (o app completa com `https://`). Entre com o e-mail e a senha, aceite os termos e
+     ligue o segundo fator em Ajustes. No iPhone, a biometria segura a sessão.
+   - **De vez:** em GitHub → Settings → Secrets and variables → Actions → Variables, crie
+     `WALLET_BFF_URL` = `https://app.<domínio>`. A próxima versão (APK, instalador do Windows e `.ipa`) já
+     sai apontando para o servidor, e o instalador do Windows deixa de levar o core, o BFF e o Java.
+   - **No PC:** apontado para o servidor, o app de Windows não sobe mais os servidores locais. O
+     Postgres do PC pode ser parado; guarde o `wallet-pc.sql` (ou um backup) até ver tudo no servidor.
+6. **Webhooks da Pluggy** (opcional, seção abaixo): com o servidor público, a sincronização passa a
+   acontecer logo que a Pluggy atualiza, em vez de a cada 6 h.
 
 ## Atualizar
 

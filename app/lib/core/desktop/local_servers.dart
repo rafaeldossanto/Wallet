@@ -55,6 +55,7 @@ class LocalServers extends ServerHost {
     required this._launch,
     required this._probe,
     this._job,
+    this._wanted,
     this.timeout = const Duration(minutes: 2),
     this.pollEvery = const Duration(milliseconds: 400),
   });
@@ -70,6 +71,9 @@ class LocalServers extends ServerHost {
   final HealthProbe _probe;
   final ProcessJob? _job;
 
+  /// False when the app talks to a BFF elsewhere (the server on the internet): nothing is started.
+  final bool Function()? _wanted;
+
   final _started = <LocalServer, _Running>{};
   ServerHostStatus _status = ServerHostStatus.idle;
   Future<bool>? _attempt;
@@ -81,7 +85,7 @@ class LocalServers extends ServerHost {
   Future<bool> ensureRunning() => _attempt ??= _run().whenComplete(() => _attempt = null);
 
   Future<bool> _run() async {
-    if (!home.existsSync()) {
+    if (!home.existsSync() || !(_wanted?.call() ?? true)) {
       _setStatus(const ServerHostStatus(ServerHostPhase.ready));
       return true;
     }

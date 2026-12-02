@@ -59,6 +59,9 @@ services:
       # A server is not the owner's machine: the personal mode (sign-in with no password) is off, and with
       # the prod profile the core does not start with it on.
       WALLET_PERSONAL_MODE: "false"
+      # A server of one person (the owner's Wallet for the phone away from home): sign-up closed, the
+      # owner's e-mail and password set by a command, Meu Pluggy allowed and SMTP optional. Docs: Deploy.md.
+      WALLET_OWNER_ONLY: ${WALLET_OWNER_ONLY:-false}
       WALLET_GATEWAY_KEY: ${WALLET_GATEWAY_KEY:-}
       WALLET_MAX_BODY_SIZE: ${WALLET_MAX_BODY_SIZE:-256KB}
       WALLET_DB_URL: jdbc:postgresql://postgres:5432/wallet
@@ -82,7 +85,8 @@ services:
       WALLET_PASSWORD_CHECK_CONCURRENCY: ${WALLET_PASSWORD_CHECK_CONCURRENCY:-0}
       PLUGGY_CLIENT_ID: ${PLUGGY_CLIENT_ID:-}
       PLUGGY_CLIENT_SECRET: ${PLUGGY_CLIENT_SECRET:-}
-      WALLET_CONNECTION_MODE: PLUGGY_CONNECT
+      # PLUGGY_CONNECT unless the .env says MEU_PLUGGY, which the core only takes with WALLET_OWNER_ONLY=true.
+      WALLET_CONNECTION_MODE: ${WALLET_CONNECTION_MODE:-PLUGGY_CONNECT}
       WALLET_SYNC_SCHEDULER_ENABLED: ${WALLET_SYNC_SCHEDULER_ENABLED:-true}
       # Only the command that registers the webhooks at Pluggy reads it (docs: Deploy.md).
       WALLET_PLUGGY_WEBHOOK_SECRET: ${WALLET_PLUGGY_WEBHOOK_SECRET:-}
