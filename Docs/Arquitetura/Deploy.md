@@ -55,6 +55,7 @@ flowchart LR
 | Arquivo | O que é |
 |---|---|
 | `deploy/compose.yaml` | Os quatro serviços, as redes e os volumes |
+| `deploy/compose.private.yaml` | O servidor privado, pelo Tailscale: sem o Caddy, com o BFF só em `127.0.0.1:8080` (ver "Servidor só do dono") |
 | `deploy/.env.example` | Todas as variáveis de produção, com comentário. Copie para `deploy/.env` |
 | `deploy/caddy/Dockerfile` | Compila o app web (Flutter 3.47.6) e junta com a landing e o Caddyfile |
 | `deploy/caddy/Caddyfile` | Os dois nomes, HTTPS automático, proxy para o BFF |
@@ -175,47 +176,73 @@ O resto da produção continua igual: chaves de verdade, senha, segundo fator, b
 HTTPS. O modo pessoal (entrar sem senha) segue desligado: no servidor, ele entregaria a conta a quem
 achasse o endereço.
 
-### Passo a passo
+### Servidor privado, pelo Tailscale (o escolhido)
 
-1. **Instância:** os passos 1 a 4 de cima. Prefira uma máquina **x86** (t3.small ou Lightsail de 2 GB):
-   o build do app web usa o Flutter, que no Linux é feito para x86.
-2. **O `.env`** (passo 5), com estas escolhas:
+O Rafael não quer o Wallet exposto na internet, nem um domínio para ele. Então o servidor **não abre
+nenhuma porta**: só os aparelhos dele chegam lá, por uma rede privada do Tailscale (grátis no plano
+pessoal). O `deploy/compose.private.yaml`, somado ao `compose.yaml`, deixa de fora o Caddy (sem app web,
+sem landing, sem 80/443) e põe o BFF em `127.0.0.1:8080` da máquina; o próprio Tailscale serve o HTTPS
+no nome da máquina na rede dele (`wallet.<rede>.ts.net`) e repassa ao BFF. Os apps instalados (iPhone,
+Android, Windows) falam com esse endereço. O nome `*.ts.net` aparece nos registros públicos de
+certificados, mas ninguém fora da rede consegue se conectar a ele.
+
+1. **Tailscale:** crie a conta em tailscale.com (Google, GitHub ou Apple). No painel, em **DNS**, ligue o
+   **MagicDNS** e os **HTTPS Certificates**.
+2. **Instância:** EC2 **x86** de 2 GB (t3.small), Ubuntu 24.04, disco de 20 GB. Não precisa de Elastic IP
+   nem de DNS. No security group, **nenhuma regra de entrada**, exceto a porta 22 só para o seu IP, que
+   sai no passo 4 (o Tailscale só precisa de saída).
+3. **Docker, swap e o código:** o passo 4 de "Do zero", acima.
+4. **Tailscale na instância:**
 
    ```bash
-   WALLET_OWNER_ONLY=true
-   WALLET_CONNECTION_MODE=MEU_PLUGGY
-   # WALLET_SMTP_* e WALLET_MAIL_FROM podem ficar vazios
-   PLUGGY_CLIENT_ID=...       # os mesmos da aplicação do Meu Pluggy que o PC usa
-   PLUGGY_CLIENT_SECRET=...
-   WALLET_DATA_KEY=...        # A MESMA do PC (a variável de ambiente do Windows)
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up --ssh --hostname=wallet      # abra o link que ele mostrar e autorize
+   tailscale status --json | grep -m1 DNSName     # "wallet.<rede>.ts.net." (sem o ponto final)
    ```
 
+   Instale o Tailscale também no PC e entre na mesma conta. Daí em diante o SSH é pelo Tailscale
+   (`ssh ubuntu@wallet`): **apague a regra da porta 22** do security group. A instância fica sem nenhuma
+   porta aberta para a internet.
+5. **O `.env`** (passo 5 de "Do zero", com estas escolhas):
+
+   ```bash
+   COMPOSE_FILE=compose.yaml:compose.private.yaml
+   WALLET_DOMAIN=wallet.<rede>.ts.net   # o nome do passo 4, sem "app."
+   # WALLET_ACME_EMAIL fica como veio no .env.example: sem o Caddy ninguém usa
+   WALLET_OWNER_ONLY=true
+   WALLET_CONNECTION_MODE=MEU_PLUGGY
+   PLUGGY_CLIENT_ID=...                 # os mesmos da aplicação do Meu Pluggy que o PC usa
+   PLUGGY_CLIENT_SECRET=...
+   WALLET_DATA_KEY=...                  # A MESMA do PC (a variável de ambiente do Windows)
+   # WALLET_SMTP_* e WALLET_MAIL_FROM podem ficar vazios
+   ```
+
+   Com o `COMPOSE_FILE` no `.env`, todo `docker compose` em `deploy/` já usa os dois arquivos.
    A `WALLET_DATA_KEY` tem de ser **a mesma do PC**: as descrições das transações e os nomes dos gastos
-   fixos estão cifrados com ela. Com outra chave, o banco copiado fica ilegível. O par JWT, a
-   `WALLET_GATEWAY_KEY` e a `POSTGRES_PASSWORD` podem ser novos.
-3. **Copiar o banco do PC** (gastos fixos, salário ajustado, histórico de saldos e de investimentos). O
-   servidor precisa estar na **mesma versão** do Wallet que o PC rodou por último, para as migrations
-   baterem. No PC, no PowerShell:
+   fixos estão cifrados com ela. O par JWT, a `WALLET_GATEWAY_KEY` e a `POSTGRES_PASSWORD` podem ser novos.
+6. **Copiar o banco do PC** (gastos fixos, salário ajustado, histórico de saldos e de investimentos). O
+   servidor precisa estar na **mesma versão** do Wallet que o PC rodou por último. No PC, no PowerShell:
 
    ```powershell
    pg_dump -U wallet -h localhost -d wallet_dev --no-owner --no-privileges -f wallet-pc.sql
-   scp wallet-pc.sql ubuntu@<IP do servidor>:/tmp/
+   scp wallet-pc.sql ubuntu@wallet:/tmp/
    ```
 
-   No servidor, **antes** de subir o core (o core criaria um banco vazio):
+   No servidor, **antes** de subir o core (ele criaria um banco vazio):
 
    ```bash
    cd /opt/wallet/deploy
-   docker compose build
+   docker compose build                 # só core e bff: sem o Caddy, sem o Flutter
    docker compose up -d postgres
    docker compose exec -T postgres psql -U wallet -d wallet -v ON_ERROR_STOP=1 < /tmp/wallet-pc.sql
    shred -u /tmp/wallet-pc.sql
    docker compose up -d
+   docker compose ps                    # postgres, core e bff "healthy"
    ```
 
-   Sem cópia também funciona: as contas voltam a sincronizar pela Pluggy, só os gastos fixos e os
+   Sem cópia também funciona: as contas voltam a sincronizar pela Pluggy; só os gastos fixos e os
    ajustes do Planejamento recomeçam do zero.
-4. **O seu e-mail e a sua senha:**
+7. **O seu e-mail e a sua senha:**
 
    ```bash
    docker compose run --rm -it -e WALLET_OWNER_EMAIL=voce@exemplo.com core \
@@ -224,19 +251,39 @@ achasse o endereço.
 
    Ele pede a senha duas vezes (de 8 a 128 caracteres; não aparece nem vai para o log) e sai. Com o
    banco copiado, a conta do modo pessoal ganha o e-mail e a senha e mantém os dados; sem cópia, a conta
-   é criada. Rodar de novo troca a senha e derruba todas as sessões. Com duas contas ou mais no banco,
-   ele não mexe em nada.
-5. **Os apps:**
-   - **Agora, sem esperar uma versão nova:** na tela de entrada, "Servidor: … · Alterar" e digite
-     `app.<domínio>` (o app completa com `https://`). Entre com o e-mail e a senha, aceite os termos e
-     ligue o segundo fator em Ajustes. No iPhone, a biometria segura a sessão.
-   - **De vez:** em GitHub → Settings → Secrets and variables → Actions → Variables, crie
-     `WALLET_BFF_URL` = `https://app.<domínio>`. A próxima versão (APK, instalador do Windows e `.ipa`) já
-     sai apontando para o servidor, e o instalador do Windows deixa de levar o core, o BFF e o Java.
-   - **No PC:** apontado para o servidor, o app de Windows não sobe mais os servidores locais. O
-     Postgres do PC pode ser parado; guarde o `wallet-pc.sql` (ou um backup) até ver tudo no servidor.
-6. **Webhooks da Pluggy** (opcional, seção abaixo): com o servidor público, a sincronização passa a
-   acontecer logo que a Pluggy atualiza, em vez de a cada 6 h.
+   é criada. Rodar de novo troca a senha e derruba todas as sessões.
+8. **O HTTPS na rede privada:**
+
+   ```bash
+   sudo tailscale serve --bg 8080
+   ```
+
+   Fica ligado mesmo depois de reiniciar a máquina. No PC (com o Tailscale ligado),
+   `curl https://wallet.<rede>.ts.net/livez` responde `200`.
+9. **Os aparelhos:**
+   - **iPhone (e tablet):** instale o app do Tailscale, entre na mesma conta e deixe a VPN ligada (em
+     Ajustes do app dá para deixá-la sempre ligada). No Wallet, "Servidor: … · Alterar" →
+     `wallet.<rede>.ts.net` (o app completa com `https://`). Entre com o e-mail e a senha, aceite os
+     termos e ligue o segundo fator em Ajustes.
+   - **PC:** com o Tailscale ligado, o mesmo endereço no app de Windows. Apontado para o servidor, ele não
+     sobe mais os servidores locais; o Postgres do PC pode ser parado (guarde o `wallet-pc.sql` até ver
+     tudo no servidor).
+   - **De vez:** em GitHub → Settings → Secrets and variables → Actions → Variables, crie `WALLET_BFF_URL`
+     = `https://wallet.<rede>.ts.net`. A próxima versão sai apontando para o servidor, e o instalador do
+     Windows deixa de levar o core, o BFF e o Java.
+10. **Backup:** o `backup.sh` funciona igual (passa pelo `docker compose exec`); com `WALLET_BACKUP_S3_URI`,
+    copia para o S3. Webhooks da Pluggy **não** funcionam aqui (a Pluggy não alcança a rede privada): a
+    sincronização segue a cada 6 h e no botão "Atualizar".
+
+Sem o Caddy não há as páginas de termos e privacidade da landing: os links da tela de aceite não abrem
+nada. Para um servidor só do dono isso não muda nada; o aceite fica registrado do mesmo jeito.
+
+### Alternativa: servidor público, com domínio
+
+Os passos 1 a 7 de "Do zero" com o `.env` do servidor só do dono (`WALLET_OWNER_ONLY=true`,
+`WALLET_CONNECTION_MODE=MEU_PLUGGY`, a mesma `WALLET_DATA_KEY`), sem o `COMPOSE_FILE`, e o banco copiado e
+o comando das credenciais como acima. O app abre em `app.<domínio>` sem VPN, ao custo de ficar exposto
+na internet (protegido por senha, segundo fator e bloqueio). Um subdomínio grátis (DuckDNS) serve.
 
 ## Atualizar
 
