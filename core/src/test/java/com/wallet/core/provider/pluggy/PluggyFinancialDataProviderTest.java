@@ -276,6 +276,41 @@ class PluggyFinancialDataProviderTest {
         assertThat(bill.minimumPayment()).isEqualTo(Money.of("126.88"));
     }
 
+    /** Some banks (seen through the MeuPluggy connector) send the card's due date with no time: it used to fail the whole list. */
+    @Test
+    void readsACardWhoseDueDateIsAPlainDate() {
+        pluggy.stubFor(get(urlPathEqualTo("/accounts")).withQueryParam("itemId", equalTo(ITEM_ID))
+                .willReturn(okJson("""
+                        {"page": 1, "total": 1, "totalPages": 1, "results": [{
+                          "id": "acc-card", "itemId": "%s", "type": "CREDIT", "subtype": "CREDIT_CARD",
+                          "number": "1234", "name": "Cartão", "balance": 35.99, "currencyCode": "BRL",
+                          "creditData": {"creditLimit": 1000, "availableCreditLimit": 964.01,
+                                         "balanceDueDate": "2026-12-10", "balanceCloseDate": null}}]}
+                        """.formatted(ITEM_ID))));
+
+        ProviderAccount card = provider.listAccounts(ITEM_ID).getFirst();
+
+        assertThat(card.kind()).isEqualTo(AccountKind.CREDIT_CARD);
+        assertThat(card.creditLimit()).isEqualTo(Money.of("1000"));
+        assertThat(card.availableCredit()).isEqualTo(Money.of("964.01"));
+    }
+
+    /** A plain date is the calendar day itself: it must not move to the day before in Brazil's time zone. */
+    @Test
+    void readsBillDatesSentAsPlainDatesOnTheSameDay() {
+        pluggy.stubFor(get(urlPathEqualTo("/bills")).withQueryParam("accountId", equalTo("acc-card"))
+                .willReturn(okJson("""
+                        {"page": 1, "total": 1, "totalPages": 1, "results": [{
+                          "id": "bill-1", "dueDate": "2026-12-10", "billClosingDate": "2026-12-03",
+                          "totalAmount": 35.99, "totalAmountCurrencyCode": "BRL", "minimumPaymentAmount": null}]}
+                        """)));
+
+        ProviderBill bill = provider.listBills("acc-card").getFirst();
+
+        assertThat(bill.dueDate()).isEqualTo(LocalDate.parse("2026-12-10"));
+        assertThat(bill.closingDate()).isEqualTo(LocalDate.parse("2026-12-03"));
+    }
+
     @Test
     void readsEveryPageOfInvestments() {
         pluggy.stubFor(get(urlPathEqualTo("/investments")).withQueryParam("page", equalTo("1"))

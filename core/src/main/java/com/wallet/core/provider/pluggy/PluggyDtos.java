@@ -11,7 +11,8 @@ import java.util.List;
  * Pluggy's JSON, trimmed to the fields the Wallet uses. Shapes follow the official SDK types
  * (github.com/pluggyai/pluggy-node, src/types). Nothing here leaves the {@code pluggy} package.
  *
- * <p>Numbers are {@link BigDecimal} so Jackson reads the exact digits Pluggy sent.
+ * <p>Numbers are {@link BigDecimal} so Jackson reads the exact digits Pluggy sent. Dates go through
+ * {@link PluggyDate}: some banks send a plain date where the SDK types a timestamp.
  */
 final class PluggyDtos {
 
@@ -64,11 +65,12 @@ final class PluggyDtos {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Item(String id, Connector connector, String status, String executionStatus,
-                Instant lastUpdatedAt, Instant consentExpiresAt, String clientUserId) {
+                @PluggyDate Instant lastUpdatedAt, @PluggyDate Instant consentExpiresAt,
+                String clientUserId) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record CreditData(BigDecimal creditLimit, BigDecimal availableCreditLimit, Instant balanceDueDate) {
+    record CreditData(BigDecimal creditLimit, BigDecimal availableCreditLimit, @PluggyDate Instant balanceDueDate) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -81,18 +83,19 @@ final class PluggyDtos {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Transaction(String id, String accountId, Instant date, String description, String type,
-                       BigDecimal amount, String currencyCode, String category, String status,
+    record Transaction(String id, String accountId, @PluggyDate Instant date, String description,
+                       String type, BigDecimal amount, String currencyCode, String category, String status,
                        String providerId, CreditCardMetadata creditCardMetadata) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Bill(String id, Instant dueDate, Instant billClosingDate, BigDecimal totalAmount,
-                String totalAmountCurrencyCode, BigDecimal minimumPaymentAmount) {
+    record Bill(String id, @PluggyDate Instant dueDate, @PluggyDate Instant billClosingDate,
+                BigDecimal totalAmount, String totalAmountCurrencyCode, BigDecimal minimumPaymentAmount) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Investment(String id, String itemId, String type, String subtype, String name, String currencyCode,
-                      BigDecimal balance, BigDecimal amountOriginal, Instant dueDate, String status) {
+                      BigDecimal balance, BigDecimal amountOriginal, @PluggyDate Instant dueDate,
+                      String status) {
     }
 }
