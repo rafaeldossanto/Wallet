@@ -6,6 +6,9 @@ import com.wallet.core.identity.entity.EmailTokenPurpose;
 import com.wallet.core.identity.entity.User;
 import com.wallet.core.identity.mapper.UserMapper;
 import com.wallet.core.identity.repository.UserRepository;
+import com.wallet.core.shared.error.DomainException;
+import com.wallet.core.shared.error.ErrorType;
+import com.wallet.core.shared.security.OwnerOnlyProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -29,6 +32,9 @@ import java.time.Instant;
  *
  * <p>The password is hashed in every case and before any database work, so the answer takes as
  * long whatever the e-mail, and no connection is held while BCrypt waits for its turn.
+ *
+ * <p>A server of one person ({@link OwnerOnlyProperties}) takes no sign-up: 404
+ * {@code auth.registration_closed}, before anything is hashed or written.
  */
 @Slf4j
 @Service
@@ -42,9 +48,13 @@ public class RegistrationService {
     private final Clock clock;
     private final TransactionTemplate transactions;
 
+    private final OwnerOnlyProperties ownerOnly;
+
     public RegistrationService(UserRepository users, PasswordHasher hasher, EmailLinkTokens links, AccountMailer mailer,
-                               LegalProperties legal, Clock clock, PlatformTransactionManager transactionManager) {
+                               LegalProperties legal, OwnerOnlyProperties ownerOnly, Clock clock,
+                               PlatformTransactionManager transactionManager) {
         this.users = users;
+        this.ownerOnly = ownerOnly;
         this.hasher = hasher;
         this.links = links;
         this.mailer = mailer;
@@ -54,6 +64,10 @@ public class RegistrationService {
     }
 
     public void register(RegisterRequest request) {
+        if (ownerOnly.enabled()) {
+            throw new DomainException(ErrorType.NOT_FOUND, "auth.registration_closed",
+                    "This server has one account, its owner's: sign-up is closed");
+        }
         String email = Emails.normalize(request.email());
         String passwordHash = hasher.encode(request.password());
         transactions.executeWithoutResult(status -> {
