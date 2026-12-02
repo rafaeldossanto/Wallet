@@ -2,18 +2,23 @@ import 'package:flutter/foundation.dart';
 
 import '../updates/updater.dart';
 import 'desktop_settings.dart';
+import 'server_host.dart';
 
 export 'desktop_start_stub.dart' if (dart.library.io) 'desktop_start_io.dart' show startDesktop;
+export 'server_host.dart';
 
-/// What only the installed Windows app has: its window, its settings and the updater.
-/// `startDesktop(args)` opens the window and the tray and returns it; anywhere else (the phone,
-/// the browser) it returns null.
+/// What only the installed Windows app has: its window, its settings, the updater and the servers
+/// it starts. `startDesktop(args)` opens the window and the tray and returns it; anywhere else (the
+/// phone, the browser) it returns null.
 class Desktop {
-  const Desktop({required this.settings, required this.updater, required this.window});
+  const Desktop({required this.settings, required this.updater, required this.window, this.servers});
 
   final DesktopSettings settings;
   final Updater updater;
   final WindowControls window;
+
+  /// The core and the BFF the installer carries; null in tests.
+  final ServerHost? servers;
 }
 
 /// An edge or corner the window is resized from.

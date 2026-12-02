@@ -382,3 +382,9 @@ atualizado: 2026-10-19
   mesmo quando não há dado novo.
 - Testes do core sobem um Postgres só (de 9 min e 15 containers para menos de 3 min e 1).
 - **v0.1.8** (build 9) lançada com essas correções.
+- **O app de Windows sobe o core e o BFF sozinho**, a pedido do Rafael, que não queria subir os
+  servidores à mão nem deixar nada iniciando com o Windows. O instalador passa a levar os jars e um
+  Java 25 do `jlink`; o app inicia os dois ao abrir ("Iniciando o Wallet…") e encerra ao sair, com
+  um job object para o caso de travar. O workflow Desktop testa o Java embutido subindo o BFF. Ver
+  [[App Flutter]].
+- **v0.1.9** (build 10) preparada com isso, a pedido do Rafael; a tag é ele quem cria.

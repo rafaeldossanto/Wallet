@@ -5,7 +5,8 @@ on:
     branches: [main, dev]
     # A version tag (v0.1.0) also publishes the installer as a GitHub release.
     tags: ['v*']
-    paths: ['app/**', '.github/workflows/desktop.yml']
+    # The installer also carries the core and the BFF, which the app starts by itself.
+    paths: ['app/**', 'core/**', 'bff/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 concurrency:
@@ -19,7 +20,7 @@ jobs:
   windows:
     name: Windows installer
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         shell: pwsh
@@ -83,6 +84,67 @@ jobs:
             exit 1
           }
           Copy-Item "$($crt.FullName)\msvcp140.dll", "$($crt.FullName)\vcruntime140.dll", "$($crt.FullName)\vcruntime140_1.dll" build\windows\x64\runner\Release
+
+      # The core and the BFF the app starts when it opens and stops when it quits
+      # (lib/core/desktop/local_servers.dart): the two jars and a Java runtime cut down with jlink,
+      # in Release\server, where the installer takes everything from. Their tests run in the Core
+      # and BFF workflows; here they are only packaged.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: |
+            core/pom.xml
+            bff/pom.xml
+
+      - name: Servers
+        working-directory: .
+        run: |
+          $server = 'app\build\windows\x64\runner\Release\server'
+          New-Item -ItemType Directory -Force $server | Out-Null
+          foreach ($service in 'core', 'bff') {
+            Push-Location $service
+            .\mvnw.cmd -B -q -DskipTests package
+            $failed = $LASTEXITCODE -ne 0
+            Pop-Location
+            if ($failed) { throw "The $service did not build" }
+            $jar = Get-ChildItem "$service\target\$service-*.jar" | Select-Object -First 1
+            if (-not $jar) { throw "No jar in $service\target" }
+            Copy-Item $jar.FullName "$server\$service.jar"
+          }
+          # java.se covers what Spring, JDBC and the HTTP clients use; the rest are the JDK modules
+          # Spring Boot and its libraries reach for. The CDS archive makes each start faster.
+          & "$env:JAVA_HOME\bin\jlink.exe" `
+            --add-modules java.se,jdk.unsupported,jdk.management,jdk.zipfs,jdk.crypto.cryptoki,jdk.localedata,jdk.charsets,jdk.naming.dns,jdk.net `
+            --include-locales=en,pt `
+            --strip-debug --no-man-pages --no-header-files --compress=zip-6 --generate-cds-archive `
+            --output "$server\runtime"
+          if ($LASTEXITCODE -ne 0) { throw 'jlink failed' }
+          & "$server\runtime\bin\java.exe" -version
+          Get-ChildItem $server | Format-Table Name, Length
+
+      # The BFF needs no database: starting it on the bundled runtime shows the runtime has every
+      # module Spring Boot asks for, which the core shares.
+      - name: Smoke test the bundled runtime
+        working-directory: .
+        run: |
+          $server = 'app\build\windows\x64\runner\Release\server'
+          $bff = Start-Process -FilePath "$server\runtime\bin\java.exe" -ArgumentList '-jar', "$server\bff.jar" `
+            -RedirectStandardOutput bff-smoke.log -RedirectStandardError bff-smoke.err -PassThru -NoNewWindow
+          $up = $false
+          for ($attempt = 0; $attempt -lt 60 -and -not $bff.HasExited; $attempt++) {
+            try {
+              if ((Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:8080/livez).StatusCode -eq 200) { $up = $true; break }
+            } catch { }
+            Start-Sleep -Seconds 2
+          }
+          if (-not $bff.HasExited) { Stop-Process -Id $bff.Id -Force }
+          if (-not $up) {
+            Get-Content bff-smoke.log, bff-smoke.err -ErrorAction SilentlyContinue
+            throw 'The BFF did not start on the bundled runtime'
+          }
+          Write-Output 'The BFF answered /livez on the bundled runtime'
 
       - name: Installer
         run: |
