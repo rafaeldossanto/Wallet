@@ -31,11 +31,11 @@ import static java.util.Objects.isNull;
  * A body nobody reads is left to Tomcat, which swallows at most the same size
  * ({@code server.tomcat.max-swallow-size}) and then drops the connection.
  *
- * <p>Right after the trace filter, so the 413 still carries its trace id, and before the security
- * chain: rejecting by size costs nothing.
+ * <p>Right after the trace filter (and the personal mode's {@link LocalNetworkOnlyFilter}, when it is on),
+ * so the 413 still carries its trace id, and before the security chain: rejecting by size costs nothing.
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 1)
+@Order(Ordered.HIGHEST_PRECEDENCE + 2)
 public class RequestBodyLimitFilter extends OncePerRequestFilter {
 
     private final long limit;

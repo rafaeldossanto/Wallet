@@ -14,6 +14,7 @@ import com.wallet.bff.model.dto.response.SessionResponse;
 import com.wallet.bff.model.dto.response.EmailConfirmationResponse;
 import com.wallet.bff.service.AuthService;
 import com.wallet.bff.service.SessionDelivery;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -72,6 +73,14 @@ public class AuthController {
     public SessionResponse login(@RequestHeader(name = SecurityConfig.CLIENT_HEADER, required = false) String client,
                                  @RequestBody LoginRequest request, HttpServletResponse response) {
         return authService.login(ClientType.from(client), request, response);
+    }
+
+    /** The personal mode's sign-in: no body. The client header is required like the login's; the answer never has a refresh token. */
+    @PostMapping("/personal")
+    public SessionResponse personal(@RequestHeader(name = SecurityConfig.CLIENT_HEADER, required = false) String client,
+                                    HttpServletRequest request) {
+        ClientType.from(client);
+        return authService.personal(request.getRemoteAddr());
     }
 
     @PostMapping("/refresh")

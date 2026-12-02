@@ -38,6 +38,14 @@ public class SessionDelivery {
         return new SessionResponse(tokens.accessToken(), tokens.tokenType(), tokens.expiresIn(), null, null);
     }
 
+    /**
+     * The personal mode has no refresh token, for any app, the web included: no cookie, nothing to store.
+     * The app asks for a new access token on each 401.
+     */
+    public SessionResponse deliverAccessOnly(CoreTokens tokens) {
+        return new SessionResponse(tokens.accessToken(), tokens.tokenType(), tokens.expiresIn(), null, null);
+    }
+
     public void clearCookie(HttpServletResponse response) {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO).toString());
     }
