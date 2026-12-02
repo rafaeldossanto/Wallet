@@ -88,8 +88,10 @@ jobs:
       # The core and the BFF the app starts when it opens and stops when it quits
       # (lib/core/desktop/local_servers.dart): the two jars and a Java runtime cut down with jlink,
       # in Release\server, where the installer takes everything from. Their tests run in the Core
-      # and BFF workflows; here they are only packaged.
+      # and BFF workflows; here they are only packaged. With WALLET_BFF_URL set (the server on the
+      # internet) the app never starts them, so they are left out.
       - uses: actions/setup-java@v6
+        if: vars.WALLET_BFF_URL == ''
         with:
           distribution: temurin
           java-version: '25'
@@ -99,6 +101,7 @@ jobs:
             bff/pom.xml
 
       - name: Servers
+        if: vars.WALLET_BFF_URL == ''
         working-directory: .
         run: |
           $server = 'app\build\windows\x64\runner\Release\server'
@@ -127,6 +130,7 @@ jobs:
       # The BFF needs no database: starting it on the bundled runtime shows the runtime has every
       # module Spring Boot asks for, which the core shares.
       - name: Smoke test the bundled runtime
+        if: vars.WALLET_BFF_URL == ''
         working-directory: .
         run: |
           $server = 'app\build\windows\x64\runner\Release\server'

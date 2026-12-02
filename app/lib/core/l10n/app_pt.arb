@@ -454,6 +454,7 @@
   "@lockedUntilDay": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
   "errorWrongPassword": "Senha incorreta. Cada erro conta para o bloqueio da conta.",
   "errorEmailTaken": "Já existe uma conta com este e-mail.",
+  "errorRegistrationClosed": "Este servidor é só do dono: o cadastro está fechado.",
   "errorSessionExpired": "Sua sessão expirou. Entre de novo.",
   "errorValidation": "Confira os campos e tente de novo.",
   "errorRateLimited": "Muitas requisições seguidas. Espere um minuto.",

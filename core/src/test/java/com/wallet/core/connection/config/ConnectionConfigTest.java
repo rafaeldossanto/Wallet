@@ -26,6 +26,16 @@ class ConnectionConfigTest {
                         .getFailure().rootCause().hasMessageContaining("WALLET_CONNECTION_MODE=PLUGGY_CONNECT"));
     }
 
+    /** A server of one person: sign-up is closed, so only its owner can link an item there. */
+    @Test
+    void withTheProdProfileAServerOfOnePersonTakesMeuPluggy() {
+        runner.withPropertyValues("spring.profiles.active=prod", "wallet.owner-only.enabled=true",
+                        "wallet.provider.connection-mode=MEU_PLUGGY")
+                .run(context -> assertThat(context).hasNotFailed()
+                        .getBean(ConnectionProperties.class).extracting(ConnectionProperties::connectionMode)
+                        .isEqualTo(ConnectionProperties.ConnectionMode.MEU_PLUGGY));
+    }
+
     @Test
     void withTheProdProfilePluggyConnectStarts() {
         runner.withPropertyValues("spring.profiles.active=prod", "wallet.provider.connection-mode=PLUGGY_CONNECT")

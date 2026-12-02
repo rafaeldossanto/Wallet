@@ -1382,6 +1382,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorEmailTaken => 'Já existe uma conta com este e-mail.';
 
   @override
+  String get errorRegistrationClosed =>
+      'Este servidor é só do dono: o cadastro está fechado.';
+
+  @override
   String get errorSessionExpired => 'Sua sessão expirou. Entre de novo.';
 
   @override

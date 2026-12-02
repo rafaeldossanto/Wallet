@@ -27,6 +27,19 @@ class MailConfigTest {
                 .hasMessageContaining("WALLET_SMTP_HOST");
     }
 
+    /** A server of one person has no new accounts to confirm: the owner reads the few e-mails in the log. */
+    @Test
+    void aServerOfOnePersonStartsWithoutSmtpAndWritesToTheLog() {
+        assertThat(MailConfig.resolve(properties(FROM, null, null, null, MailProperties.Security.STARTTLS), true, true))
+                .isInstanceOf(DevelopmentMailTransport.class);
+    }
+
+    @Test
+    void aServerOfOnePersonStillUsesSmtpWhenItHasOne() {
+        assertThat(MailConfig.resolve(properties(FROM, "email-smtp.sa-east-1.amazonaws.com", "user", "secret",
+                MailProperties.Security.STARTTLS), true, true)).isInstanceOf(SmtpMailTransport.class);
+    }
+
     @Test
     void aServerTakesSmtp() {
         assertThat(MailConfig.resolve(properties(FROM, "email-smtp.sa-east-1.amazonaws.com", "user", "secret",

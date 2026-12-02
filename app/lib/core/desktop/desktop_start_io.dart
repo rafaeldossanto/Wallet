@@ -28,14 +28,18 @@ const updatedArgument = '--updated';
 
 /// Opens the Windows app's window (or keeps it in the tray with [hiddenArgument]), puts the icon
 /// in the tray and starts the updater. Null on the phone, where none of this exists.
-Future<Desktop?> startDesktop(List<String> args) async {
+///
+/// [serversWanted]: whether the app talks to the BFF on this machine, the only case where it starts
+/// the servers it carries. Asked again on every restore, so pointing the app at a server on the
+/// internet (or back at this PC) takes effect without a restart.
+Future<Desktop?> startDesktop(List<String> args, {bool Function()? serversWanted}) async {
   if (!Platform.isWindows) {
     return null;
   }
   final settings = await DesktopSettings.load(RegistryStartupLaunch());
   // Started before the window, so the Java servers boot while Flutter draws the first frames; the
   // session's restore waits for this same attempt.
-  final servers = _localServers();
+  final servers = _localServers(serversWanted);
   unawaited(servers.ensureRunning());
   final shell = await _WindowShell.open(settings, hidden: args.contains(hiddenArgument));
   shell.servers = servers;
@@ -57,7 +61,7 @@ Future<Desktop?> startDesktop(List<String> args) async {
 /// `{app}\server` next to Wallet.exe, with the logs in `%LOCALAPPDATA%\Wallet\logs` (where the
 /// updater keeps its downloads too). The servers read the user's environment variables, as when
 /// they were started by hand: WALLET_DB_PASSWORD, WALLET_DATA_KEY, PLUGGY_CLIENT_ID...
-LocalServers _localServers() {
+LocalServers _localServers(bool Function()? wanted) {
   final appDir = File(Platform.resolvedExecutable).parent.path;
   final localAppData = Platform.environment['LOCALAPPDATA'] ?? Directory.systemTemp.path;
   return LocalServers(
@@ -67,6 +71,7 @@ LocalServers _localServers() {
     launch: startProcess,
     probe: probeHealth,
     job: WindowsProcessJob(),
+    wanted: wanted,
   );
 }
 

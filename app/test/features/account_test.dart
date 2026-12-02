@@ -83,6 +83,23 @@ void main() {
       expect(bff.calls('POST', '/api/auth/login'), isEmpty);
     });
 
+    testWidgets('on a server of one person the sign-up says it is closed', (tester) async {
+      bff.error('POST', '/api/auth/register', 404, 'auth.registration_closed');
+      await openApp(tester);
+      await tester.tap(find.text('Ainda não tenho conta'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextFormField, 'Nome'), 'Ana');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'ana@example.com');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'certa1234');
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Este servidor é só do dono: o cadastro está fechado.'), findsOneWidget);
+      expect(find.text('Confira seu e-mail'), findsNothing);
+    });
+
     testWidgets('the link can be sent again, and back to sign in', (tester) async {
       bff.json('POST', '/api/auth/register', null, status: 202);
       bff.json('POST', '/api/auth/email/resend', null, status: 202);
