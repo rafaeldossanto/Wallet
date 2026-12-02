@@ -1,0 +1,22 @@
+# The owner's private server, reached only through Tailscale (docs: Deploy.md, "Servidor privado"):
+# nothing listens on the internet. Read together with compose.yaml, which the .env does with
+#   COMPOSE_FILE=compose.yaml:compose.private.yaml
+#
+# - No Caddy, so no web app, no landing and no port 80/443: the phone, the tablet and the PC use the
+#   installed apps. Tailscale on the host serves HTTPS on the machine's tailnet name and hands the
+#   requests to the BFF (`tailscale serve --bg 8080`).
+# - The BFF answers on 127.0.0.1:8080 of the host only, for that serve.
+# - WALLET_DOMAIN is the machine's tailnet name (wallet.<tailnet>.ts.net): the links the core writes
+#   use it, with no "app." in front.
+services:
+  core:
+    environment:
+      WALLET_PUBLIC_URL: https://${WALLET_DOMAIN}
+
+  bff:
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  caddy:
+    # Only with --profile public, which this server never uses.
+    profiles: ["public"]

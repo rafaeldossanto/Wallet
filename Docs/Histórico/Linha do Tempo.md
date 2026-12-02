@@ -397,3 +397,8 @@ atualizado: 2026-10-19
   (a conta do modo pessoal não tem nenhum dos dois). O app aceita o endereço do servidor digitado só
   pelo nome (vira `https://`) e, apontado para ele, o app de Windows não sobe os servidores locais.
   Passo a passo, com a cópia do banco do PC, em [[Deploy]].
+- O Rafael não quer um domínio nem o Wallet exposto na internet: o servidor da AWS fica **privado, pelo
+  Tailscale**. O `deploy/compose.private.yaml` tira o Caddy e deixa o BFF só em `127.0.0.1:8080`; o
+  Tailscale serve o HTTPS no nome da máquina na rede dele (`wallet.<rede>.ts.net`). Nenhuma porta de
+  entrada fica aberta (nem a 22: o SSH também passa pelo Tailscale), e o iPhone usa o app do Tailscale
+  ligado. Passo a passo em [[Deploy]].
