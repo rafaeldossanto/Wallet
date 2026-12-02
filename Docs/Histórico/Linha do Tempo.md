@@ -363,3 +363,14 @@ atualizado: 2026-10-19
 - **v0.1.6** (build 7) lançada, a pedido do Rafael: leva tudo desde a v0.1.4, já que a 0.1.5 subiu
   a versão mas nunca ganhou tag. O APK ainda sai com a chave de debug: os segredos de assinatura
   do Android continuam faltando no GitHub.
+
+## 2026-12-02
+
+- **Modo pessoal** (padrão fora de produção): o Wallet abre direto, sem cadastro nem login, como o
+  dono da única conta. O BFF só atende o próprio PC e a rede local (`network.not_local`), recusa
+  host que seja nome (`network.host_not_allowed`, contra DNS rebinding) e desliga cadastro, login
+  por senha, links de e-mail, lista de espera e webhook. Em `prod` o modo não sobe. Detalhes em
+  [[Autenticação]].
+- Repositório público: nomes reais saíram das fixtures e dos padrões; o nome do dono vem de
+  `WALLET_OWNER_NAME`, no ambiente de quem roda.
+- **v0.1.7** (build 8) lançada com o modo pessoal. O pareamento do tablet fica para a próxima.

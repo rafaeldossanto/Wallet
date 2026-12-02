@@ -13,7 +13,11 @@ faturas e investimentos de todas as instituições, e quanto sobra do salário n
 mesma conta abre no tablet Android, no navegador e no app instalável de Windows. O
 iPhone está pausado (só o `.ipa` sem assinatura, para o AltStore).
 
-> [!success] Estado em 2026-12-01: versão v0.1.6 publicada
+> [!success] Estado em 2026-12-02: versão v0.1.7 publicada, com o modo pessoal
+> O Wallet abre sem login no PC do dono e só atende o próprio PC e a rede local. Ver
+> [[Autenticação]] e [[Linha do Tempo]].
+
+> [!info] Estado em 2026-12-01: versão v0.1.6 publicada
 > Desde a v0.1.4 (abaixo), entraram pela `main` a lista de espera, o deploy preparado, a senha
 > esquecida, a LGPD, os webhooks da Pluggy (PR #5, sem release próprio da 0.1.5) e, em
 > 2026-12-01, a Pluggy com dados reais e os cartões translúcidos (PRs #7 e #8). O Meu Pluggy já
