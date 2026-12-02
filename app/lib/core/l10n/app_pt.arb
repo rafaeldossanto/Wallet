@@ -161,6 +161,8 @@
   "cardMinimumPayment": "Pagamento mínimo",
   "cardNoBill": "O banco ainda não mandou faturas deste cartão.",
   "cardAvailable": "Disponível {available} de {limit}",
+  "cardLimitUsed": "{percent}% usado",
+  "@cardLimitUsed": {"placeholders": {"percent": {"type": "int"}}},
   "@cardAvailable": {"placeholders": {"available": {"type": "String"}, "limit": {"type": "String"}}},
   "cardCurrentBalance": "Gasto em aberto no cartão: {amount}",
   "@cardCurrentBalance": {"placeholders": {"amount": {"type": "String"}}},
@@ -277,8 +279,6 @@
   "planningSuggestionDismissed": "Sugestão dispensada. Ela não volta a aparecer.",
   "planningSuggestionsMore": "{count, plural, =1{mais 1 sugestão} other{mais {count} sugestões}}",
   "@planningSuggestionsMore": {"placeholders": {"count": {"type": "int"}}},
-  "overviewLeftoverDetail": "Salário {salary} · faturas {bills} · fixos {fixed}",
-  "@overviewLeftoverDetail": {"placeholders": {"salary": {"type": "String"}, "bills": {"type": "String"}, "fixed": {"type": "String"}}},
   "overviewLeftoverPredicted": "Com o salário previsto.",
   "overviewSeePlanning": "Ver planejamento",
 

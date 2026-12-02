@@ -481,6 +481,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String cardLimitUsed(int percent) {
+    return '$percent% usado';
+  }
+
+  @override
   String cardCurrentBalance(String amount) {
     return 'Gasto em aberto no cartão: $amount';
   }
@@ -825,11 +830,6 @@ class AppLocalizationsPt extends AppLocalizations {
       one: 'mais 1 sugestão',
     );
     return '$_temp0';
-  }
-
-  @override
-  String overviewLeftoverDetail(String salary, String bills, String fixed) {
-    return 'Salário $salary · faturas $bills · fixos $fixed';
   }
 
   @override

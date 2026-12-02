@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/models/credit_card.dart';
 import '../../../core/state/loadable.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/limit_bar.dart';
 import '../../../core/widgets/loadable_view.dart';
 import '../data/cards_api.dart';
 
@@ -94,7 +95,7 @@ class _CardDetails extends StatelessWidget {
             ),
           const SizedBox(height: 16),
           if (used != null) ...[
-            LinearProgressIndicator(value: used, minHeight: 8, borderRadius: BorderRadius.circular(4)),
+            LimitBar(used: used),
             const SizedBox(height: 8),
             Text(l10n.cardAvailable(card.availableCredit!.format(), card.creditLimit!.format()),
                 style: theme.textTheme.bodyMedium),
