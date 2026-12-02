@@ -880,6 +880,12 @@ abstract class AppLocalizations {
   /// **'Disponível {available} de {limit}'**
   String cardAvailable(String available, String limit);
 
+  /// No description provided for @cardLimitUsed.
+  ///
+  /// In pt, this message translates to:
+  /// **'{percent}% usado'**
+  String cardLimitUsed(int percent);
+
   /// No description provided for @cardCurrentBalance.
   ///
   /// In pt, this message translates to:
@@ -1455,12 +1461,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count, plural, =1{mais 1 sugestão} other{mais {count} sugestões}}'**
   String planningSuggestionsMore(int count);
-
-  /// No description provided for @overviewLeftoverDetail.
-  ///
-  /// In pt, this message translates to:
-  /// **'Salário {salary} · faturas {bills} · fixos {fixed}'**
-  String overviewLeftoverDetail(String salary, String bills, String fixed);
 
   /// No description provided for @overviewLeftoverPredicted.
   ///
