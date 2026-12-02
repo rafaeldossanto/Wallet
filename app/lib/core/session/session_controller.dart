@@ -22,10 +22,14 @@ enum SignOutReason { requested, expired, idle, accountDeleted, passwordChanged }
 
 /// The signed-in user and the access token, in memory only.
 class SessionController extends ChangeNotifier {
-  SessionController({required this._api, required this._store});
+  SessionController({required this._api, required this._store, this._beforeRestore});
 
   final SessionApi _api;
   final SessionStore _store;
+
+  /// The Windows app's servers: brought up (or checked) before every [restore], the splash's
+  /// "Tentar de novo" included, while the status stays [SessionStatus.restoring].
+  final Future<void> Function()? _beforeRestore;
 
   SessionStatus _status = SessionStatus.restoring;
   String? _accessToken;
@@ -65,6 +69,7 @@ class SessionController extends ChangeNotifier {
     _status = SessionStatus.restoring;
     _restoreError = null;
     notifyListeners();
+    await _beforeRestore?.call();
     try {
       final tokens = await _api.personal();
       // No refresh token in this mode, and none from an earlier one is worth keeping.

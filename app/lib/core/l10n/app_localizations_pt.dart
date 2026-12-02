@@ -121,6 +121,28 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível falar com o servidor do Wallet. Confira sua conexão.';
 
   @override
+  String get splashStartingServers => 'Iniciando o Wallet…';
+
+  @override
+  String get serversMissingDataKey =>
+      'Falta a variável de ambiente WALLET_DATA_KEY no Windows. Sem ela, o Wallet não consegue ler os dados que já guardou, então o servidor não foi iniciado.';
+
+  @override
+  String serversExited(String server, String logs) {
+    return 'O $server do Wallet parou ao iniciar. O motivo está no log, em $logs.';
+  }
+
+  @override
+  String serversTimedOut(String server, String logs) {
+    return 'O $server do Wallet demorou demais para iniciar. O log está em $logs.';
+  }
+
+  @override
+  String serversLaunchFailed(String server) {
+    return 'Não foi possível abrir o $server do Wallet. Reinstale o app.';
+  }
+
+  @override
   String get loginSubtitle =>
       'Suas contas, cartões e investimentos num lugar só.';
 

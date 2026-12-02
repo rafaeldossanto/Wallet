@@ -262,6 +262,36 @@ abstract class AppLocalizations {
   /// **'Não foi possível falar com o servidor do Wallet. Confira sua conexão.'**
   String get splashUnreachable;
 
+  /// No description provided for @splashStartingServers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciando o Wallet…'**
+  String get splashStartingServers;
+
+  /// No description provided for @serversMissingDataKey.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta a variável de ambiente WALLET_DATA_KEY no Windows. Sem ela, o Wallet não consegue ler os dados que já guardou, então o servidor não foi iniciado.'**
+  String get serversMissingDataKey;
+
+  /// No description provided for @serversExited.
+  ///
+  /// In pt, this message translates to:
+  /// **'O {server} do Wallet parou ao iniciar. O motivo está no log, em {logs}.'**
+  String serversExited(String server, String logs);
+
+  /// No description provided for @serversTimedOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'O {server} do Wallet demorou demais para iniciar. O log está em {logs}.'**
+  String serversTimedOut(String server, String logs);
+
+  /// No description provided for @serversLaunchFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir o {server} do Wallet. Reinstale o app.'**
+  String serversLaunchFailed(String server);
+
   /// No description provided for @loginSubtitle.
   ///
   /// In pt, this message translates to:
