@@ -148,6 +148,24 @@ class SyncFlowIT {
         assertThat(connection.getProviderUpdatedAt()).isEqualTo(COLLECTED);
     }
 
+    /** Connections linked before the bank was read from the accounts fix themselves on their next sync. */
+    @Test
+    void aConnectionSavedAsMeuPluggyTakesTheRealBankNameAndLogoOnTheNextSync() {
+        stubStandardData();
+        Connection saved = connections.findById(connectionId).orElseThrow();
+        saved.setInstitutionName("MeuPluggy");
+        saved.setInstitutionImageUrl("https://cdn.pluggy.ai/assets/connector-icons/200.svg");
+        connections.save(saved);
+        when(provider.findItem(itemId)).thenReturn(new ProviderItem(itemId, "Bradesco",
+                "https://cdn.pluggy.ai/assets/connector-icons/203.svg", ProviderItemStatus.READY, COLLECTED, null, null));
+
+        assertThat(syncService.syncNow(connectionId, SyncTrigger.MANUAL)).isEqualTo(SyncRunStatus.SUCCEEDED);
+
+        Connection connection = connections.findById(connectionId).orElseThrow();
+        assertThat(connection.getInstitutionName()).isEqualTo("Bradesco");
+        assertThat(connection.getInstitutionImageUrl()).isEqualTo("https://cdn.pluggy.ai/assets/connector-icons/203.svg");
+    }
+
     @Test
     void laterSyncsReadFromAWeekBeforeTheLatestTransaction() {
         stubStandardData();

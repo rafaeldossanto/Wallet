@@ -6,12 +6,18 @@ import com.wallet.core.provider.ProviderBill;
 import com.wallet.core.provider.ProviderInvestment;
 import com.wallet.core.provider.ProviderItem;
 import com.wallet.core.provider.ProviderTransaction;
+import com.wallet.core.shared.error.DomainException;
 import com.wallet.core.shared.finance.AccountKind;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
+import static java.util.Objects.nonNull;
+
+@Slf4j
 @Component
 class PluggyFinancialDataProvider implements FinancialDataProvider {
 
@@ -21,9 +27,26 @@ class PluggyFinancialDataProvider implements FinancialDataProvider {
         this.client = client;
     }
 
+    /**
+     * The MeuPluggy connector hides which bank the item is, so for it the accounts are read too (same
+     * caller context, so the same audit reason) and the bank they point to replaces the connector's name
+     * and logo. If the accounts cannot be read the item is still returned, as the connector.
+     */
     @Override
     public ProviderItem findItem(String itemId) {
-        return PluggyMapper.toItem(client.getItem(itemId));
+        PluggyDtos.Item item = client.getItem(itemId);
+        boolean isMeuPluggy = nonNull(item.connector())
+                && Integer.valueOf(MeuPluggyInstitutions.CONNECTOR_ID).equals(item.connector().id());
+        return PluggyMapper.toItem(item, isMeuPluggy ? realBankOf(itemId) : Optional.empty());
+    }
+
+    private Optional<MeuPluggyInstitutions.Institution> realBankOf(String itemId) {
+        try {
+            return MeuPluggyInstitutions.resolve(client.getAccounts(itemId));
+        } catch (DomainException ex) {
+            log.warn("[PLUGGY] Bank of the MeuPluggy item not read, keeping the connector: item={}", itemId);
+            return Optional.empty();
+        }
     }
 
     @Override

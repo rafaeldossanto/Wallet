@@ -75,7 +75,13 @@ final class PluggyDtos {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Account(String id, String itemId, String type, String subtype, String number, String name,
-                   String marketingName, BigDecimal balance, String currencyCode, CreditData creditData) {
+                   String marketingName, BigDecimal balance, String currencyCode, CreditData creditData,
+                   BankData bankData) {
+    }
+
+    /** Only the transfer number is read: it starts with the bank's COMPE code (see {@link MeuPluggyInstitutions}). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record BankData(String transferNumber) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
