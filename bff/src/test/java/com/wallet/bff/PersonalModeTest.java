@@ -158,6 +158,43 @@ class PersonalModeTest extends BffTestSupport {
                 .andExpect(jsonPath("$.code").value("network.not_local"));
     }
 
+    /**
+     * DNS rebinding: a page the PC's browser opened makes its own domain resolve to 127.0.0.1, so the connection is
+     * the machine's and the browser sees one origin, with no CORS in the way. Only the Host header tells.
+     */
+    @Test
+    void aForeignHostFromThisMachineIsRefusedAndTheCoreIsNotCalled() throws Exception {
+        for (MockHttpServletRequestBuilder request : new MockHttpServletRequestBuilder[] {
+                post("/api/auth/personal").header("X-Wallet-Client", "web"),
+                get("/livez"),
+                get("/api/home")}) {
+            mockMvc.perform(request.with(host("evil.example")))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("network.host_not_allowed"));
+        }
+        personal("127.0.0.1", "web", "Host", "evil.example:8080")
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("network.host_not_allowed"));
+
+        CORE.verify(exactly(0), anyRequestedFor(anyUrl()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"localhost", "LOCALHOST", "127.0.0.1", "[::1]", "192.168.0.10"})
+    void localhostAndAddressesAreAllowedHosts(String host) throws Exception {
+        CORE.stubFor(WireMock.post(urlEqualTo(CORE_PERSONAL)).willReturn(okJson(CORE_ANSWER)));
+
+        mockMvc.perform(post("/api/auth/personal").header("X-Wallet-Client", "web").with(host(host)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void anAddressInsideAForeignNameIsStillAForeignName() throws Exception {
+        mockMvc.perform(post("/api/auth/personal").header("X-Wallet-Client", "web").with(host("192.168.0.10.evil.example")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("network.host_not_allowed"));
+    }
+
     // ---- the routes that do not exist --------------------------------------------------------------------
 
     @Test
@@ -213,6 +250,13 @@ class PersonalModeTest extends BffTestSupport {
 
     private ResultActions personal(String address, String client, String header, String value) throws Exception {
         return mockMvc.perform(post("/api/auth/personal").with(from(address)).header("X-Wallet-Client", client).header(header, value));
+    }
+
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor host(String name) {
+        return request -> {
+            request.setServerName(name);
+            return request;
+        };
     }
 
     private static org.springframework.test.web.servlet.request.RequestPostProcessor from(String address) {

@@ -82,6 +82,58 @@ class LocalNetworkOnlyFilterTest {
         assertThat(output.getAll()).contains("Refused 1 connection(s)").contains("Refused 3 connection(s)");
     }
 
+    @Test
+    void aHostOtherThanLocalhostOrAnAddressIsRefusedEvenFromThisMachine() throws Exception {
+        for (String path : new String[] {"/api/auth/personal", "/livez"}) {
+            MockFilterChain chain = new MockFilterChain();
+
+            MockHttpServletResponse response = runWithHost(path, "127.0.0.1", "evil.example", chain);
+
+            assertThat(response.getStatus()).as(path).isEqualTo(403);
+            assertThat(response.getContentAsString())
+                    .isEqualTo("{\"code\":\"network.host_not_allowed\",\"message\":\"Use this PC's IP address or localhost\"}");
+            assertThat(chain.getRequest()).as(path).isNull();
+        }
+    }
+
+    @Test
+    void theNetworkCheckComesFirst() throws Exception {
+        MockHttpServletResponse response = runWithHost("/api/home", "203.0.113.9", "evil.example", new MockFilterChain());
+
+        assertThat(response.getContentAsString()).contains("network.not_local");
+    }
+
+    @Test
+    void localhostAndAddressesPassWhateverTheCase() throws Exception {
+        for (String host : new String[] {"localhost", "LOCALHOST", "127.0.0.1", "[::1]", "192.168.0.10"}) {
+            MockFilterChain chain = new MockFilterChain();
+
+            MockHttpServletResponse response = runWithHost("/api/home", "127.0.0.1", host, chain);
+
+            assertThat(response.getStatus()).as(host).isEqualTo(200);
+            assertThat(chain.getRequest()).as(host).isNotNull();
+        }
+    }
+
+    @Test
+    void aRefusedHostIsLoggedInTheSameLimitedCountWithoutTheHost(CapturedOutput output) throws Exception {
+        for (int i = 0; i < 3; i++) {
+            runWithHost("/api/home", "127.0.0.1", "evil.example", new MockFilterChain());
+        }
+
+        assertThat(output.getAll()).contains("[SECURITY] Refused 1 connection(s)").containsOnlyOnce("[SECURITY]")
+                .doesNotContain("evil.example");
+    }
+
+    private MockHttpServletResponse runWithHost(String path, String remoteAddress, String host, MockFilterChain chain) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
+        request.setRemoteAddr(remoteAddress);
+        request.setServerName(host);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        filter.doFilter(request, response, chain);
+        return response;
+    }
+
     private static void refuse(LocalNetworkOnlyFilter filter) throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/home");
         request.setRemoteAddr("203.0.113.9");

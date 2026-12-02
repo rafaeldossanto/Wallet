@@ -1284,6 +1284,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este servidor só atende aparelhos da sua rede.';
 
   @override
+  String get errorNetworkHostNotAllowed =>
+      'Use o endereço IP do PC ou localhost para falar com o Wallet.';
+
+  @override
   String get errorNetworkUnreachable =>
       'Sem conexão com o servidor. Confira sua internet.';
 

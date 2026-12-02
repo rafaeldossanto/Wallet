@@ -39,6 +39,27 @@ public class LocalAddresses {
         return parse(address).map(LocalAddresses::isLocalNetwork).orElse(false);
     }
 
+    /**
+     * The host a request names (the Host header without the port, as {@code getServerName} gives it):
+     * {@code localhost} in any case, or an IP literal, with brackets or without for IPv6. Every other name is one
+     * somebody else controls, and the personal mode refuses it (DNS rebinding: a page the browser opened points its
+     * own domain at 127.0.0.1 and reads the Wallet as the same origin). Nothing is resolved.
+     */
+    public boolean isAddressLiteralOrLocalhost(String host) {
+        if (isNull(host)) {
+            return false;
+        }
+        String name = host.strip();
+        if ("localhost".equalsIgnoreCase(name)) {
+            return true;
+        }
+        if (name.startsWith("[") && name.endsWith("]")) {
+            name = name.substring(1, name.length() - 1);
+            return name.indexOf(':') >= 0 && parse(name).isPresent();
+        }
+        return parse(name).isPresent();
+    }
+
     private static boolean isLocalNetwork(InetAddress address) {
         if (address instanceof Inet6Address) {
             // isSiteLocalAddress is the old fec0::/10, not the fc00::/7 that replaced it.

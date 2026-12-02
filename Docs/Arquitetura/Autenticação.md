@@ -285,6 +285,14 @@ IPv4 dentro de IPv6 (`::ffff:a.b.c.d`) vale pelo IPv4. Qualquer outro: 403 `netw
 `[SECURITY]` sem o endereço e no máximo um por minuto (varredura não enche o log). Header
 `X-Forwarded-For` não conta: só a conexão. A regra mora em `LocalAddresses` (classe pura, testada).
 
+**Host pedido (DNS rebinding).** Depois do endereço de origem, o host do pedido (`getServerName`, o header
+`Host` sem a porta) tem de ser `localhost` (qualquer caixa) ou um IP literal (IPv4 com 4 números, ou IPv6 com ou
+sem colchetes); qualquer outro nome recebe 403 `network.host_not_allowed`, `/livez` incluído, sem resolver DNS.
+Sem isso, um site aberto no navegador do PC faz o próprio domínio resolver para `127.0.0.1`: a conexão vem do
+loopback e, para o navegador, é a mesma origem (sem CORS), então a página pegaria o token em
+`/api/auth/personal` e leria os dados. Efeito prático: no app, o servidor tem de ser `localhost` ou o IP do PC
+(`192.168.x.x:8080`), nunca um nome como `meu-pc.local`.
+
 **Rotas que não existem no modo pessoal** (`PersonalModeRoutesFilter`): respondem 404 `auth.personal_mode`
 sem chamar o core: cadastro, login, `email/confirm`, `email/resend`, `password/forgot`, `password/reset`,
 as páginas `/email/**` e `/password/**`, a lista de espera (rotas e páginas) e o webhook da Pluggy. `refresh`
@@ -322,6 +330,7 @@ continua para o modo normal.
 | `auth.personal_mode` | 404 | Rota do modo normal (cadastro, login, links, lista de espera, webhook) com o modo pessoal ligado | Não chega ao usuário |
 | `auth.device_not_paired` | 403 | Modo pessoal, aparelho da rede local que não é o próprio PC | Tela "Este aparelho ainda não tem acesso" |
 | `network.not_local` | 403 | Modo pessoal, conexão de fora do PC e da rede local (qualquer rota) | "Este servidor só atende aparelhos da sua rede." |
+| `network.host_not_allowed` | 403 | Modo pessoal, pedido cujo host é um nome que não seja `localhost` (qualquer rota) | "Use o endereço IP do PC ou localhost para falar com o Wallet." |
 | `auth.unauthenticated` | 401 | Sem token, token vencido, sem a audience certa, ou de usuário que não existe mais | Renova a sessão ou volta ao login |
 
 Sumiu: `auth.email_taken` no **cadastro** (era o 409 que revelava contas); o cadastro agora é

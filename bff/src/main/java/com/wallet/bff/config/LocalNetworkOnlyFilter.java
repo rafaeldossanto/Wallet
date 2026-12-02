@@ -27,6 +27,11 @@ import java.util.concurrent.atomic.AtomicReference;
  * this refuses it with 403 {@code network.not_local} before anything else looks at the request
  * (the rate limit, the body, the routes, {@code /livez} included).
  *
+ * <p>Then the host the request asks for must be {@code localhost} or an IP address, never a name: a page the PC's
+ * browser opened can make its own domain resolve to 127.0.0.1 (DNS rebinding), and the connection would come from
+ * this machine while the browser treats the Wallet as that page's own origin, with no CORS check. Refused with 403
+ * {@code network.host_not_allowed}.
+ *
  * <p>The address is the connection's own ({@code getRemoteAddr}): {@code server.forward-headers-strategy}
  * is {@code none}, so a header the client writes changes nothing, and the BFF does not start with trusted
  * proxies in this mode ({@link PersonalModeConfig}), where it would be the proxy's address.
@@ -47,6 +52,9 @@ public class LocalNetworkOnlyFilter extends OncePerRequestFilter {
     private static final String NOT_LOCAL =
             "{\"code\":\"network.not_local\",\"message\":\"This server only answers devices on your network\"}";
 
+    private static final String HOST_NOT_ALLOWED =
+            "{\"code\":\"network.host_not_allowed\",\"message\":\"Use this PC's IP address or localhost\"}";
+
     private final Clock clock;
     private final AtomicReference<Instant> lastLogged = new AtomicReference<>(Instant.MIN);
     private final AtomicLong refusedSinceLastLog = new AtomicLong();
@@ -58,14 +66,20 @@ public class LocalNetworkOnlyFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        if (LocalAddresses.isLocalNetwork(request.getRemoteAddr())) {
+        if (!LocalAddresses.isLocalNetwork(request.getRemoteAddr())) {
+            refuse(response, NOT_LOCAL);
+        } else if (!LocalAddresses.isAddressLiteralOrLocalhost(request.getServerName())) {
+            refuse(response, HOST_NOT_ALLOWED);
+        } else {
             chain.doFilter(request, response);
-            return;
         }
+    }
+
+    private void refuse(HttpServletResponse response, String body) throws IOException {
         logRefused();
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write(NOT_LOCAL);
+        response.getWriter().write(body);
     }
 
     private void logRefused() {

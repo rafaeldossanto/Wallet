@@ -2236,6 +2236,12 @@ abstract class AppLocalizations {
   /// **'Este servidor só atende aparelhos da sua rede.'**
   String get errorNetworkNotLocal;
 
+  /// No description provided for @errorNetworkHostNotAllowed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use o endereço IP do PC ou localhost para falar com o Wallet.'**
+  String get errorNetworkHostNotAllowed;
+
   /// No description provided for @errorNetworkUnreachable.
   ///
   /// In pt, this message translates to:

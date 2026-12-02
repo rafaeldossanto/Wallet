@@ -85,6 +85,14 @@ void main() {
       expect(find.text('Este servidor só atende aparelhos da sua rede.'), findsOneWidget);
     });
 
+    testWidgets('a server reached by a name says to use the IP address or localhost', (tester) async {
+      bff.error('POST', '/api/auth/personal', 403, 'network.host_not_allowed');
+
+      await open(tester);
+
+      expect(find.text('Use o endereço IP do PC ou localhost para falar com o Wallet.'), findsOneWidget);
+    });
+
     testWidgets('an offline server keeps the usual splash text', (tester) async {
       bff.error('POST', '/api/auth/personal', 503, 'bff.core_unavailable');
 

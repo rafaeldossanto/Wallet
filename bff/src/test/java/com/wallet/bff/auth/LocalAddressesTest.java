@@ -56,4 +56,21 @@ class LocalAddressesTest {
         assertThat(LocalAddresses.isLocalNetwork(address)).isFalse();
         assertThat(LocalAddresses.isLoopback(address)).isFalse();
     }
+
+    /** The host a request names: only this PC's own name or an address, so a name an attacker controls never gets in. */
+    @ParameterizedTest
+    @ValueSource(strings = {"localhost", "LOCALHOST", "LocalHost", "127.0.0.1", "192.168.0.10", "8.8.8.8", "::1", "[::1]",
+            "[fe80::1]", "[2001:db8::1]", "::ffff:192.168.0.10"})
+    void localhostAndAddressLiteralsAreAllowedHosts(String host) {
+        assertThat(LocalAddresses.isAddressLiteralOrLocalhost(host)).isTrue();
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "evil.example", "localhost.evil.example", "evil.example.", "192.168.0.10.evil.example", "127.0.0.1.nip.io",
+            "meu-pc.local", "localhost.", "localhost:8080", "127.0.0.1:8080", "[::1", "::1]", "[127.0.0.1]", "192.168.0", "0x7f.0.0.1",
+            "2130706433", "[evil.example]", "wallet", "10.0.0.1/8"})
+    void everyOtherNameIsNot(String host) {
+        assertThat(LocalAddresses.isAddressLiteralOrLocalhost(host)).isFalse();
+    }
 }

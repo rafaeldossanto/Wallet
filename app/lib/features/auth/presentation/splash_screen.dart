@@ -36,9 +36,9 @@ class SplashScreen extends StatelessWidget {
 }
 
 /// Offline, by default. The personal mode has two answers worth saying: the database has the wrong number of
-/// accounts, and this device is outside the network the server answers.
+/// accounts, and this device is outside the network the server answers (or reached it by a name, not an address).
 String _reason(AppLocalizations l10n, SessionController session) => switch (session.restoreError) {
-      final error? when error.code == 'auth.personal_mode_ambiguous' || error.code == 'network.not_local' =>
+      final error? when {'auth.personal_mode_ambiguous', 'network.not_local', 'network.host_not_allowed'}.contains(error.code) =>
         l10n.errorMessage(error),
       _ => l10n.splashUnreachable,
     };
