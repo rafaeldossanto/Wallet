@@ -341,6 +341,14 @@ class AccountDeletionIT {
                 values (?, ?, ?, 5, ?)
                 """, UUID.randomUUID(), userId, "0123456789abcdef0123456789abcdef", now);
         jdbc.update("""
+                insert into hidden_card_subscriptions (id, user_id, account_id, description_key, created_at)
+                values (?, ?, ?, ?, ?)
+                """, UUID.randomUUID(), userId, seeded.account(), "0123456789abcdef0123456789abcdef", now);
+        jdbc.update("""
+                insert into annual_subscriptions (id, user_id, account_id, transaction_id, name, amount, charged_on, created_at)
+                values (?, ?, ?, ?, 'v1:anual', 199.00, ?, ?)
+                """, UUID.randomUUID(), userId, seeded.account(), UUID.randomUUID(), day, now);
+        jdbc.update("""
                 insert into provider_calls (id, called_at, provider, operation, reason, user_id, connection_id,
                                             provider_item_id, outcome, duration_ms)
                 values (?, ?, 'PLUGGY', 'FIND_ITEM', 'LINK', ?, ?, ?, 'SUCCESS', 5)
@@ -374,6 +382,8 @@ class AccountDeletionIT {
         rows.put("planning_settings", count("select count(*) from planning_settings where user_id = ?", userId));
         rows.put("dismissed_fixed_expense_suggestions",
                 count("select count(*) from dismissed_fixed_expense_suggestions where user_id = ?", userId));
+        rows.put("hidden_card_subscriptions", count("select count(*) from hidden_card_subscriptions where user_id = ?", userId));
+        rows.put("annual_subscriptions", count("select count(*) from annual_subscriptions where user_id = ?", userId));
         return rows;
     }
 

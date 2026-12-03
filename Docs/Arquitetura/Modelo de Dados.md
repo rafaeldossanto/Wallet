@@ -19,6 +19,10 @@ erDiagram
     users ||--o{ fixed_expenses : "cadastra"
     users ||--o| planning_settings : "ajusta"
     users ||--o{ dismissed_fixed_expense_suggestions : "dispensa"
+    users ||--o{ hidden_card_subscriptions : "oculta"
+    users ||--o{ annual_subscriptions : "marca"
+    accounts ||--o{ hidden_card_subscriptions : "no cartão"
+    accounts ||--o{ annual_subscriptions : "no cartão"
     connections ||--o{ accounts : "tem"
     connections ||--o{ investments : "tem"
     connections ||--o{ sync_runs : "registra"
@@ -165,6 +169,20 @@ cobre 3 dias para cada lado), `created_at`. Único por (`user_id`, `description_
 `day_of_month`). As sugestões em si não são gravadas: saem das transações a cada leitura. Ver
 [[Core#Gastos fixos sugeridos pelo extrato (desde 2026-10-18)]].
 
+**hidden_card_subscriptions** (V18) — as assinaturas mensais dos cartões que a pessoa ocultou ("não é
+assinatura"): `id`, `user_id` (FK `users`, cascata), `account_id` (FK `accounts`, cascata; o cartão),
+`description_key` (impressão digital HMAC das palavras da descrição das compras, nunca a descrição),
+`created_at`. Único por (`user_id`, `account_id`, `description_key`): o mesmo serviço em outro cartão
+é outra assinatura. Desfazer apaga a linha. As mensais em si não são gravadas: saem das compras de
+cartão a cada leitura. Ver [[Core#Assinaturas dos cartões (desde 2026-12-02)]].
+
+**annual_subscriptions** (V18) — os planos anuais que a pessoa marcou a partir de uma compra de
+cartão: `id`, `user_id` (FK `users`, cascata), `account_id` (FK `accounts`, cascata; o cartão),
+`transaction_id` (a compra de origem, **sem FK**: a retenção apaga transações antigas e a marca tem
+de sobreviver), `name` (**cifrado**, `VARCHAR(512)`; cópia da descrição da compra), `amount` (maior
+que zero), `charged_on` (a data da compra), `created_at`. Único por (`user_id`, `transaction_id`).
+A próxima renovação não é gravada: sai de `charged_on` a cada leitura.
+
 **access_records** (V14) — os registros de acesso do Marco Civil da Internet (art. 15): `id`, `user_id`
 (**sem FK**, de propósito), `event` (`LOGIN` ou `REFRESH`), `ip` (**cifrado**), `occurred_at`. Uma linha a cada login com sucesso e a cada
 refresh. Sem FK porque o registro tem de sobreviver à exclusão da conta pelos 6 meses (obrigação legal, LGPD art. 16, I). Nenhuma rota lê esta
@@ -184,6 +202,8 @@ tabela: o acesso só acontece por ordem judicial, direto no banco. Apagada toda 
   `FixedExpenseNameBackfill` cifra em lotes, na subida, as linhas que ainda estão em claro (idempotente: o que já tem
   prefixo não é tocado, e rodar de novo não muda nada). Como o texto cifrado não ordena, o desempate por nome dentro do
   mesmo dia é feito em memória, depois de decifrar.
+- `annual_subscriptions.name` (desde 2026-12-02) é cifrado como a descrição (`EncryptedStringConverter`): é a descrição
+  de uma compra de cartão. Não há linhas antigas em claro, então não há conversor tolerante nem preenchimento na subida.
 - `access_records.ip` (L13) é cifrado do mesmo jeito que a descrição.
 - Sem chave configurada, o core usa uma temporária e avisa no log; com o perfil `prod`, não
   sobe. Um valor que não
@@ -217,7 +237,8 @@ tabela: o acesso só acontece por ordem judicial, direto no banco. Apagada toda 
      caminho também são revogadas, e o `users` é apagado.
   3. O cascade do schema leva `connections`, `accounts`, `transactions`, `balance_snapshots`,
      `credit_card_bills`, `investments`, `investment_snapshots`, `sync_runs`, `fixed_expenses`,
-     `planning_settings`, `dismissed_fixed_expense_suggestions`, `refresh_tokens`, `email_tokens`,
+     `planning_settings`, `dismissed_fixed_expense_suggestions`, `hidden_card_subscriptions`,
+     `annual_subscriptions`, `refresh_tokens`, `email_tokens`,
      `recovery_codes` e `email_notices`. (`login_throttles` não tem FK: as linhas somem sozinhas em
      um dia. `access_records` também não tem, de propósito: os registros de acesso ficam 6 meses depois da
      exclusão, como a lei manda.)

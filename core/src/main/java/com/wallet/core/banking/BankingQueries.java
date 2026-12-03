@@ -4,6 +4,7 @@ import com.wallet.core.shared.time.DateRange;
 
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** The banking module's read API for the insight and planning modules. Every call is scoped to one user. */
@@ -46,6 +47,19 @@ public interface BankingQueries {
      * bill. By day of the month.
      */
     List<RecurringDebit> recurringDebits(UUID userId, DateRange period, int minMonths);
+
+    /**
+     * Purchases on credit cards that repeat every month in {@code period}, each card on its own:
+     * the same description (digits and punctuation aside) on the same card, within a few days of
+     * the same day of the month, no amount more than twice another, in at least {@code minMonths}
+     * months, and not stopped (the next one is not overdue). Refunds, installment purchases and IOF
+     * lines are left out, and so is a description that shows up more than twice a month on average:
+     * a habit, not a subscription. By day of the month.
+     */
+    List<RecurringCardCharge> recurringCardCharges(UUID userId, DateRange period, int minMonths);
+
+    /** One transaction, empty when it does not exist, is another user's or was removed by the provider. */
+    Optional<TransactionDetail> transaction(UUID userId, UUID transactionId);
 
     /** Every account, balance, transaction (description decrypted) and bill of the user, oldest first. */
     BankingExport export(UUID userId);

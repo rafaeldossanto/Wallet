@@ -92,6 +92,10 @@ class DataExportIT {
                 .andExpect(jsonPath("$.planning.fixedExpenses.length()").value(1))
                 .andExpect(jsonPath("$.planning.fixedExpenses[0].name").value("Aluguel"))
                 .andExpect(jsonPath("$.planning.fixedExpenses[0].amount").value("1500.00"))
+                .andExpect(jsonPath("$.planning.annualSubscriptions.length()").value(1))
+                .andExpect(jsonPath("$.planning.annualSubscriptions[0].name").value("ARMAZENAMENTO NUVEM ANUAL"))
+                .andExpect(jsonPath("$.planning.annualSubscriptions[0].amount").value("199.00"))
+                .andExpect(jsonPath("$.planning.annualSubscriptions[0].chargedOn").value("2026-03-10"))
                 .andReturn().getResponse().getContentAsString();
 
         List<Map<String, Object>> transactions = JsonPath.read(body, "$.banking.transactions");
@@ -157,7 +161,8 @@ class DataExportIT {
                 .andExpect(jsonPath("$.banking.accounts").isEmpty())
                 .andExpect(jsonPath("$.banking.transactions").isEmpty())
                 .andExpect(jsonPath("$.investments.positions").isEmpty())
-                .andExpect(jsonPath("$.planning.fixedExpenses").isEmpty());
+                .andExpect(jsonPath("$.planning.fixedExpenses").isEmpty())
+                .andExpect(jsonPath("$.planning.annualSubscriptions").isEmpty());
     }
 
     @Test
@@ -228,6 +233,11 @@ class DataExportIT {
                 insert into planning_settings (user_id, expected_salary, created_at, updated_at)
                 values (?, 5200.00, ?, ?)
                 """, userId, NOW, NOW);
+        jdbc.update("""
+                insert into annual_subscriptions (id, user_id, account_id, transaction_id, name, amount, charged_on, created_at)
+                values (?, ?, ?, ?, ?, 199.00, ?, ?)
+                """, UUID.randomUUID(), userId, card, UUID.randomUUID(), cipher.encrypt("ARMAZENAMENTO NUVEM ANUAL"),
+                Date.valueOf(LocalDate.of(2026, 3, 10)), NOW);
         return seeded;
     }
 
