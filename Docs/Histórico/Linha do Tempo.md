@@ -423,3 +423,4 @@ atualizado: 2026-10-19
   lista. Agora, quando o mesmo cartão recebe uma cobrança com a mesma descrição, depois da última
   mensal e com mais que o dobro do valor dela, a mensal sai da lista na hora, sem esperar a cobrança
   do mês seguinte atrasar.
+- **v0.1.10** publicada e **v0.1.11** (build 12) preparada com a ordem dos cartões, a pedido do Rafael.

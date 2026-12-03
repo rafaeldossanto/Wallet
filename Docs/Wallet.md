@@ -13,7 +13,11 @@ faturas e investimentos de todas as instituições, e quanto sobra do salário n
 mesma conta abre no tablet Android, no navegador e no app instalável de Windows. O
 iPhone está pausado (só o `.ipa` sem assinatura, para o AltStore).
 
-> [!success] Estado em 2026-12-02: versão v0.1.10 preparada, com as assinaturas nos cartões
+> [!success] Estado em 2026-12-03: versão v0.1.11 preparada, com a ordem dos cartões
+> Os cartões mudam de ordem arrastando, e a ordem fica salva no servidor. Uma assinatura mensal que
+> virou plano anual sai da lista na hora. Ver [[App Flutter]] e [[Core]].
+
+> [!info] Estado em 2026-12-02: versão v0.1.10 publicada, com as assinaturas nos cartões
 > As cobranças mensais dos cartões aparecem sozinhas, e as anuais são marcadas no Extrato. A aba
 > Cartões ganhou o painel lateral de Assinaturas, e o Início um resumo. Ver [[App Flutter]] e [[Core]].
 
