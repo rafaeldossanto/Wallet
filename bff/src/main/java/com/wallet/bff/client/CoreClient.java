@@ -57,6 +57,15 @@ public class CoreClient {
         guards.call(group, () -> postSpec(path, body).toBodilessEntity());
     }
 
+    /** A POST with no body whose answer has no body (204). @param uriVariables fill {@code {name}} placeholders in {@code path}, encoded strictly */
+    public void postWithoutBody(CoreRouteGroup group, String path, Object... uriVariables) {
+        guards.call(group, () -> restClient.post()
+                .uri(path, uriVariables)
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, RELAY_ERRORS)
+                .toBodilessEntity());
+    }
+
     public <T> T put(CoreRouteGroup group, String path, Object body, ParameterizedTypeReference<T> type) {
         return guards.call(group, () -> restClient.put()
                 .uri(path)

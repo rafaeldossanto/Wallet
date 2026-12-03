@@ -38,12 +38,12 @@ bff/src/main/java/com/wallet/bff/
                 CoreRouteGroup, CoreCallGuards (circuito + bulkhead por grupo)
   config/       RestClientConfig, interceptors de Bearer e trace, RequestContextExecutor
   controller/   Auth, Me, Home, Screen (extrato, cartões, investimentos, insights),
-                Calendar, Connection, Planning, Waitlist
+                Calendar, Connection, Planning, Subscription, Waitlist
   exception/    GlobalExceptionHandler (repassa o erro do core byte a byte)
   model/dto/    request/ e response/ (os contratos do app)
   ratelimit/    janela fixa por IP (auth) e por usuário
   service/      AuthService, SessionDelivery, HomeService, ScreenService,
-                CalendarService, ConnectionService, PlanningService, ScreenMonth
+                CalendarService, ConnectionService, PlanningService, SubscriptionService, ScreenMonth
   trace/        X-Trace-Id
 ```
 
@@ -97,6 +97,10 @@ bff/src/main/java/com/wallet/bff/
 | PUT, DELETE | `/api/planning/expected-salary` | `/internal/planning/expected-salary`; limpam o planejamento em cache |
 | GET | `/api/planning/fixed-expense-suggestions` | `/internal/planning/fixed-expense-suggestions`, sem cache |
 | DELETE | `/api/planning/fixed-expense-suggestions/{id}` | `/internal/planning/fixed-expense-suggestions/{id}`; o planejamento em cache fica |
+| GET | `/api/subscriptions` | `/internal/subscriptions`, sem cache: `monthly`, `annual`, `monthlyTotal` e `annualTotal` |
+| POST, DELETE | `/api/subscriptions/hidden/{id}` | `/internal/subscriptions/hidden/{id}`: oculta a mensal e desfaz (204) |
+| POST | `/api/subscriptions/annual` | `/internal/subscriptions/annual` (`{ transactionId }`): marca uma compra de cartão como anual (201) |
+| DELETE | `/api/subscriptions/annual/{id}` | `/internal/subscriptions/annual/{id}` (204) |
 
 ### Páginas dos links
 
@@ -162,6 +166,17 @@ com 401. A rota ignora um `Authorization` que venha junto.
   então o plano em cache continua; adicionar uma é criar o gasto fixo, que já limpa o plano. O id
   é opaco para o BFF e vai ao core como variável de URI, codificado (`a b?c` vira `a%20b%3Fc`).
 
+### Assinaturas (desde 2026-12-02)
+
+As assinaturas dos cartões só passam: o core detecta as mensais, calcula o valor, a próxima
+renovação das anuais e os totais. **Sem cache**, como as sugestões: ocultar uma e marcar outra têm
+de aparecer na leitura seguinte, e nada disso mexe no plano do mês. Os ids (da mensal e da anual) são
+opacos para o BFF e vão ao core como variável de URI, codificados; o BFF não julga nenhum, e
+`subscriptions.monthly_not_found`, `subscriptions.transaction_not_found`,
+`subscriptions.not_a_card_purchase` e `subscriptions.annual_not_found` chegam ao app como o core
+escreveu. A lista cai no grupo `SCREENS` (o core decifra seis meses de descrições); ocultar, marcar
+e desmarcar, em `READS`.
+
 ### O mês das telas mensais (desde 2026-10-22)
 
 Achado A13: `/api/calendar`, `/api/insights` e `/api/planning` repassavam `month` como texto,
@@ -191,7 +206,7 @@ respondia 503 por 10 s. Desde 2026-10-22 cada chamada do `CoreApi` diz o seu gru
 |---|---|---|
 | `AUTH` | cadastro, login, refresh, logout (cada login é um BCrypt), os links dos e-mails e a lista de espera | 16 |
 | `READS` | `me`, conexões (lista), contas, cartões, faturas, investimentos, extrato sem `q`, gastos fixos e salário esperado | 64 |
-| `SCREENS` | overview, gasto por categoria e por dia, patrimônio, planejamento do mês, sugestões | 32 |
+| `SCREENS` | overview, gasto por categoria e por dia, patrimônio, planejamento do mês, sugestões, assinaturas | 32 |
 | `SEARCH` | extrato com `q` | 16 |
 | `PROVIDER` | vincular, desvincular, token do widget, sincronizar e excluir a conta (o core fala com a Pluggy) | 16 |
 
@@ -360,6 +375,9 @@ Desde 2026-10-24. Um IP é dado pessoal, e a mensagem de uma exceção pode cita
   plano, plano sem os nomes ou montado durante uma sincronização fora do cache, códigos do core
   repassados, sugestões de gasto fixo (lista sempre do core, dispensa sem descartar o plano, id
   codificado) e todas as rotas exigindo sessão.
+- `SubscriptionRoutesTest`: a lista sempre do core, ocultar e desfazer, id com caracteres de URL
+  codificado, marcar anual (201), desmarcar, os códigos do core repassados (404 e 422) e todas as
+  rotas exigindo sessão.
 - `RateLimitTest`: orçamento por usuário, login por IP e os limites próprios de vincular e do
   token do widget (caminho com `%63` não escapa: o filtro compara o caminho decodificado, como o
   Spring MVC roteia).
