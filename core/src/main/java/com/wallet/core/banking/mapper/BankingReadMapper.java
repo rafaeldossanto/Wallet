@@ -4,7 +4,9 @@ import com.wallet.core.banking.AccountSummary;
 import com.wallet.core.banking.BankingExport;
 import com.wallet.core.banking.CardBill;
 import com.wallet.core.banking.CardBillItem;
+import com.wallet.core.banking.RecurringCardCharge;
 import com.wallet.core.banking.RecurringDebit;
+import com.wallet.core.banking.TransactionDetail;
 import com.wallet.core.banking.dto.AccountResponse;
 import com.wallet.core.banking.dto.BillResponse;
 import com.wallet.core.banking.dto.CreditCardResponse;
@@ -97,6 +99,19 @@ public class BankingReadMapper {
                                            int months) {
         return new RecurringDebit(latest.getDescription(), descriptionKey, latest.getCategory(), dayOfMonth, amount, months,
                 latest.getBookedOn());
+    }
+
+    /** @param latest the series' latest charge: its description, category and amount speak for the series */
+    public RecurringCardCharge toRecurringCardCharge(AccountTransaction latest, String descriptionKey, int dayOfMonth,
+                                                     int months) {
+        return new RecurringCardCharge(latest.getAccountId(), latest.getDescription(), descriptionKey, latest.getCategory(),
+                dayOfMonth, latest.getAmount(), months, latest.getBookedOn());
+    }
+
+    public TransactionDetail toDetail(AccountTransaction transaction, Account account) {
+        return new TransactionDetail(transaction.getId(), transaction.getAccountId(), account.getKind().isCreditCard(),
+                transaction.getDescription(), transaction.getAmount(), transaction.getDirection(), transaction.getBookedOn(),
+                transaction.getInstallmentTotal());
     }
 
     public CardBillItem toBillItem(AccountTransaction transaction) {

@@ -48,11 +48,25 @@ abstract final class Fixtures {
         'updatedAt': '2026-10-02T09:00:00Z',
       };
 
-  static Map<String, Object?> card() => {
-        'accountId': cardId,
-        'connectionId': connectionId,
+  /// The card as the statement's account filter knows it.
+  static Map<String, Object?> cardAccount() => {
+        ...account(),
+        'id': cardId,
+        'kind': 'CREDIT_CARD',
         'name': 'Cartão Demo',
         'numberLastDigits': '5162',
+        'balance': '1243.22',
+        'creditLimit': '12000.00',
+        'availableCredit': '10756.78',
+      };
+
+  static const secondCardId = '6f1c2a9e-0000-4000-8000-000000000004';
+
+  static Map<String, Object?> card({String accountId = cardId, String name = 'Cartão Demo', String digits = '5162'}) => {
+        'accountId': accountId,
+        'connectionId': connectionId,
+        'name': name,
+        'numberLastDigits': digits,
         'currencyCode': 'BRL',
         'creditLimit': '12000.00',
         'availableCredit': '10756.78',
@@ -225,5 +239,49 @@ abstract final class Fixtures {
         'dayOfMonth': dayOfMonth,
         'date': date ?? '2026-10-${dayOfMonth.toString().padLeft(2, '0')}',
         'category': category,
+      };
+
+  /// What the BFF's `GET /api/subscriptions` answers; made-up services and amounts.
+  static Map<String, Object?> subscriptions({
+    List<Map<String, Object?>>? monthly,
+    List<Map<String, Object?>>? annual,
+    String? monthlyTotal,
+    String? annualTotal,
+  }) =>
+      {
+        'monthly': monthly ??
+            [
+              monthlySubscription('m-1', 'STREAMING VIDEO', '39.90', 5),
+              monthlySubscription('m-2', 'MUSICA PREMIUM', '21.90', 12, accountId: secondCardId),
+              monthlySubscription('m-3', 'NUVEM FOTOS', '9.90', 20, category: 'Digital services'),
+            ],
+        'annual': annual ?? [annualSubscription('a-1', 'tx-annual', 'CLUBE ANUAL', '199.00')],
+        'monthlyTotal': monthlyTotal ?? '71.70',
+        'annualTotal': annualTotal ?? '199.00',
+      };
+
+  static Map<String, Object?> monthlySubscription(String id, String name, String amount, int dayOfMonth,
+          {String accountId = cardId, int months = 4, String? category}) =>
+      {
+        'id': id,
+        'name': name,
+        'accountId': accountId,
+        'amount': amount,
+        'dayOfMonth': dayOfMonth,
+        'months': months,
+        'lastChargedOn': '2026-11-${dayOfMonth.toString().padLeft(2, '0')}',
+        'category': category,
+      };
+
+  static Map<String, Object?> annualSubscription(String id, String transactionId, String name, String amount,
+          {String accountId = cardId, String chargedOn = '2026-03-10', String nextRenewal = '2027-03-10'}) =>
+      {
+        'id': id,
+        'transactionId': transactionId,
+        'name': name,
+        'accountId': accountId,
+        'amount': amount,
+        'chargedOn': chargedOn,
+        'nextRenewal': nextRenewal,
       };
 }

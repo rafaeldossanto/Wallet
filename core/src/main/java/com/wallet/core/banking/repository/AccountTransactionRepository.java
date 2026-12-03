@@ -25,6 +25,8 @@ public interface AccountTransactionRepository
 
     List<AccountTransaction> findByAccountIdAndDeletedAtIsNullAndProviderBillId(UUID accountId, String providerBillId);
 
+    Optional<AccountTransaction> findByIdAndUserIdAndDeletedAtIsNull(UUID id, UUID userId);
+
     List<AccountTransaction> findByUserIdAndDeletedAtIsNullOrderByBookedOnAscCreatedAtAscIdAsc(UUID userId);
 
     /** Transactions the provider stopped reporting before {@code before}: gone for good, nothing shows them. */

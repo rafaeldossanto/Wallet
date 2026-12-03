@@ -53,14 +53,14 @@ app/lib/
     updates/      o atualizador dos dois (Updater, manifestos, download com SHA-256, avisos)
     router/       rotas e shell adaptativo
     state/        Loadable, LoadController, DataChanges
-    models/       Account, Transaction, CreditCard, Bill
+    models/       Account, Transaction, CreditCard, Bill, Subscriptions
     money/        Money (Decimal) e formatação R$
     format/       datas, porcentagem, categorias da Pluggy em pt-BR
     theme/        temas claro e escuro, ThemeController, cores com significado
     l10n/         app_pt.arb e as classes geradas
     widgets/      LoadableView, SectionCard, StatTile, MoneyText, MoneyLineChart, ThemeToggle...
   features/
-    auth/  overview/  calendar/  transactions/  cards/  investments/  planning/  insights/  connections/  settings/
+    auth/  overview/  calendar/  transactions/  cards/  subscriptions/  investments/  planning/  insights/  connections/  settings/
 ```
 
 Cada feature tem `data/` (chamadas ao BFF e modelos) e `presentation/` (telas e
@@ -292,8 +292,47 @@ lida antes do primeiro quadro, então o app nunca abre no tema errado.
   de cada um, paginada com "Ver mais"); tocar num dia mostra só aquele dia; tocar de novo no
   mesmo dia volta ao mês. O total vem do calendário, então lista e calendário batem.
 - Arranjo: duas colunas a partir de 1000 px de conteúdo (patrimônio, mês, sobra do mês, contas e
-  últimas movimentações à esquerda; calendário, lista e cartões à direita); entre 720 e 1000 px,
-  calendário e lista lado a lado; uma coluna no celular.
+  últimas movimentações à esquerda; calendário, lista, cartões e assinaturas à direita); entre 720 e
+  1000 px, calendário e lista lado a lado; uma coluna no celular.
+- O cartão **Assinaturas** vem logo depois de "Cartões": total por mês, quantidade e, havendo plano
+  anual, "Próxima anual: {nome} em {data}"; "Ver em Cartões" leva ao painel. Se as assinaturas não
+  carregam, só esse cartão mostra o aviso; o resto da visão geral segue. O "puxar para atualizar"
+  também recarrega as assinaturas.
+
+## Assinaturas (desde 2026-12-02)
+
+O que é cobrado todo mês nos cartões de crédito, e os planos anuais que o dono marca à mão. Pedido do
+Rafael: ver com destaque quais são, em qual cartão, quanto custam e o total por mês. O servidor
+acha as mensais (mesma cobrança, no mesmo cartão, em meses seguidos) e guarda as anuais e as
+mensais ocultas; o app só mostra e marca.
+
+- **Dados:** `features/subscriptions/` com `SubscriptionsApi` (`GET /api/subscriptions`,
+  `POST`/`DELETE /api/subscriptions/hidden/{id}` e `POST`/`DELETE /api/subscriptions/annual`),
+  os modelos em `core/models/subscription.dart` (`Subscriptions`, `MonthlySubscription`,
+  `AnnualSubscription`) e o `SubscriptionsController` (`LoadController`). Uma mudança manda a
+  chamada e **busca a lista de novo**: os totais são os do servidor, não contas do app. O
+  controller é um só, criado no `StatefulShellRoute` (`app_router.dart`), porque três ramos o leem
+  (Início, Extrato e Cartões); acaba junto com a sessão, então outra pessoa que entre não vê as
+  assinaturas da anterior.
+- **Aba Cartões:** com o mesmo arranjo do Início (`LayoutBuilder` em 1000 px, `ContentWidth` de
+  1320 px): largo, os cartões à esquerda (`flex: 3`) e o painel de Assinaturas à direita
+  (`flex: 2`); no celular, o painel primeiro e os cartões embaixo. O `_CardDetails` não mudou.
+- **Painel** (`SubscriptionsPanel`): o total por mês e a quantidade no topo; as mensais agrupadas
+  por cartão (o nome vem do `CardsController`; cartão que não acha é "Cartão"), cada grupo com o
+  subtotal; cada linha com o dia do mês, o valor e o menu "Não é assinatura" (oculta e mostra
+  "Removida das assinaturas" com "Desfazer"). O bloco "Anuais" (só havendo) traz o cartão, o
+  valor, "Renova em {data}" e "Desmarcar assinatura anual". Sem anual, a dica "Plano anual?
+  Marque a compra no Extrato." aparece. Se a carga falha, o erro e o "Tentar de novo" ficam dentro
+  do painel; os cartões continuam.
+- **Extrato:** tocar numa compra abre uma folha com "Marcar como assinatura anual" (ou
+  "Desmarcar assinatura anual", se já marcada). Só aparece para saída de uma conta de cartão de
+  crédito, à vista (`installmentTotal` nulo ou 1), e só depois que a lista de assinaturas
+  carregou: sem ela não se sabe se a compra já está marcada. O tipo da conta vem do filtro de
+  contas do próprio Extrato (`TransactionsController.accounts`). A compra marcada mostra
+  "Assinatura anual" entre os detalhes do item.
+- **Erros** (traduzidos pelo código): `subscriptions.transaction_not_found`,
+  `subscriptions.not_a_card_purchase` (422) e `subscriptions.monthly_not_found` /
+  `subscriptions.annual_not_found`.
 
 ## Planejamento (desde 2026-10-18)
 
@@ -559,7 +598,7 @@ Ver [[Fluxo de Conexão]].
 
 ## Testes
 
-223 testes com um BFF em memória (`test/support/fake_bff.dart`):
+319 testes com um BFF em memória (`test/support/fake_bff.dart`):
 
 - Unitários: `Money` (inclusive o valor digitado num formulário, `1.234,56`), sessão (restaurar, recusar, servidor fora), interceptor (duas chamadas
   com 401 geram **um** refresh), bloqueio por biometria, inatividade no navegador,
@@ -601,7 +640,12 @@ Ver [[Fluxo de Conexão]].
   ela, a versão no vínculo e no connect token), o fim da autorização (vencida marcada ou só pela data, Renovar
   no Android e "Renove pelo app no celular." fora dele, aviso com 7 dias e nenhum com 8, a renovação ponta a ponta
   com o Pluggy Connect em modo atualização, fechar sem terminar, renovação ainda não vista, atualização recusada
-  por autorização vencida) e as regras puras de data.
+  por autorização vencida) e as regras puras de data; e `test/features/subscriptions_test.dart`
+  (desde 2026-12-02): o contrato (listas vazias, categoria nula), a aba Cartões (painel à direita
+  no largo e antes dos cartões no celular, grupos por cartão com subtotal, cartão desconhecido,
+  vazio, "Não é assinatura" e "Desfazer", desmarcar a anual, erro traduzido, falha só no painel),
+  o cartão da visão geral (total, quantidade, próxima anual, "Ver em Cartões", falha isolada) e o
+  Extrato (a ação só em compra à vista de cartão, marcar e desmarcar, 422 e 404 traduzidos).
 
 Além disso, verificado à mão em 2026-10-02 no Chrome (build release) e no emulador
 `trilha_pixel`, contra o core e o BFF reais com a Pluggy de demonstração.

@@ -1,6 +1,7 @@
 package com.wallet.bff.client;
 
 import com.wallet.bff.model.dto.request.AccountDeletionRequest;
+import com.wallet.bff.model.dto.request.AnnualSubscriptionRequest;
 import com.wallet.bff.model.dto.request.ConnectTokenRequest;
 import com.wallet.bff.model.dto.request.EmailChangeRequest;
 import com.wallet.bff.model.dto.request.EmailTokenRequest;
@@ -24,6 +25,7 @@ import com.wallet.bff.model.dto.request.TwoFactorSetupRequest;
 import com.wallet.bff.model.dto.request.WaitlistEmailRequest;
 import com.wallet.bff.model.dto.request.WaitlistTokenRequest;
 import com.wallet.bff.model.dto.response.AccountResponse;
+import com.wallet.bff.model.dto.response.AnnualSubscriptionResponse;
 import com.wallet.bff.model.dto.response.BillResponse;
 import com.wallet.bff.model.dto.response.CalendarResponse;
 import com.wallet.bff.model.dto.response.ConnectTokenResponse;
@@ -37,6 +39,7 @@ import com.wallet.bff.model.dto.response.NetWorthResponse;
 import com.wallet.bff.model.dto.response.OverviewResponse;
 import com.wallet.bff.model.dto.response.PageResponse;
 import com.wallet.bff.model.dto.response.PlanningResponse;
+import com.wallet.bff.model.dto.response.SubscriptionsResponse;
 import com.wallet.bff.model.dto.response.PortfolioResponse;
 import com.wallet.bff.model.dto.response.RecoveryCodesResponse;
 import com.wallet.bff.model.dto.response.SpendingResponse;
@@ -279,5 +282,27 @@ public class CoreApi {
 
     public void clearExpectedSalary() {
         client.delete(CoreRouteGroup.READS, "/internal/planning/expected-salary");
+    }
+
+    /** What the core detects on the credit cards and the annual plans the user marked. */
+    public SubscriptionsResponse subscriptions() {
+        return client.get(CoreRouteGroup.SCREENS, "/internal/subscriptions", Map.of(), new ParameterizedTypeReference<>() {});
+    }
+
+    /** The ids are the app's to send and the core's to check: they travel as URI variables. */
+    public void hideSubscription(String id) {
+        client.postWithoutBody(CoreRouteGroup.READS, "/internal/subscriptions/hidden/{id}", id);
+    }
+
+    public void unhideSubscription(String id) {
+        client.delete(CoreRouteGroup.READS, "/internal/subscriptions/hidden/{id}", id);
+    }
+
+    public AnnualSubscriptionResponse markAnnualSubscription(AnnualSubscriptionRequest request) {
+        return client.post(CoreRouteGroup.READS, "/internal/subscriptions/annual", request, new ParameterizedTypeReference<>() {});
+    }
+
+    public void unmarkAnnualSubscription(String id) {
+        client.delete(CoreRouteGroup.READS, "/internal/subscriptions/annual/{id}", id);
     }
 }

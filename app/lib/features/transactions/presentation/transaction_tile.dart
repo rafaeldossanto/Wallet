@@ -9,11 +9,24 @@ import '../../../core/widgets/common.dart';
 
 /// One movement: description, category and account, and the signed amount.
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.transaction, this.accountName, this.showDate = false});
+  const TransactionTile({
+    super.key,
+    required this.transaction,
+    this.accountName,
+    this.showDate = false,
+    this.annualSubscription = false,
+    this.onTap,
+  });
 
   final Transaction transaction;
   final String? accountName;
   final bool showDate;
+
+  /// The purchase was marked as a yearly plan.
+  final bool annualSubscription;
+
+  /// Null when there is nothing to do with this movement.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +37,11 @@ class TransactionTile extends StatelessWidget {
       if (showDate) Dates.dayMonth(transaction.bookedOn),
       Categories.label(transaction.category),
       ?accountName,
+      if (annualSubscription) l10n.subscriptionAnnualBadge,
     ].join(' · ');
     final installment = transaction.installment;
     return ListTile(
+      onTap: onTap,
       leading: CircleAvatar(
         backgroundColor: inflow ? context.walletColors.inflow.withValues(alpha: 0.15) : theme.colorScheme.surfaceContainerHighest,
         foregroundColor: inflow ? context.walletColors.inflow : theme.colorScheme.onSurfaceVariant,

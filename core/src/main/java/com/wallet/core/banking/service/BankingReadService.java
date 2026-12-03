@@ -8,8 +8,10 @@ import com.wallet.core.banking.CardBill;
 import com.wallet.core.banking.CashFlow;
 import com.wallet.core.banking.CategorySpending;
 import com.wallet.core.banking.DailySpending;
+import com.wallet.core.banking.RecurringCardCharge;
 import com.wallet.core.banking.RecurringDebit;
 import com.wallet.core.banking.SalaryPayment;
+import com.wallet.core.banking.TransactionDetail;
 import com.wallet.core.banking.dto.AccountResponse;
 import com.wallet.core.banking.dto.BillResponse;
 import com.wallet.core.banking.dto.CreditCardResponse;
@@ -242,6 +244,25 @@ public class BankingReadService implements BankingQueries {
                 .filter(transaction -> Direction.OUTFLOW.equals(transaction.getDirection()))
                 .toList();
         return RecurringDebits.find(outflows, period, minMonths);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RecurringCardCharge> recurringCardCharges(UUID userId, DateRange period, int minMonths) {
+        List<AccountTransaction> purchases = accounts.findByUserIdOrderByCreatedAtAsc(userId).stream()
+                .filter(account -> account.getKind().isCreditCard())
+                .flatMap(account -> transactionsIn(account, period).stream())
+                .filter(transaction -> Direction.OUTFLOW.equals(transaction.getDirection()))
+                .toList();
+        return RecurringCardCharges.find(purchases, period, minMonths);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<TransactionDetail> transaction(UUID userId, UUID transactionId) {
+        return transactions.findByIdAndUserIdAndDeletedAtIsNull(transactionId, userId)
+                .flatMap(transaction -> accounts.findByIdAndUserId(transaction.getAccountId(), userId)
+                        .map(account -> BankingReadMapper.toDetail(transaction, account)));
     }
 
     /**

@@ -35,6 +35,7 @@ import 'features/investments/data/investments_api.dart';
 import 'features/overview/data/home_api.dart';
 import 'features/planning/data/planning_api.dart';
 import 'features/settings/data/data_export_api.dart';
+import 'features/subscriptions/data/subscriptions_api.dart';
 import 'features/transactions/data/transactions_api.dart';
 
 /// Everything the screens need, built once. Tests build it with a fake HTTP adapter.
@@ -104,6 +105,7 @@ class AppDependencies {
         Provider(create: (_) => CalendarApi(api)),
         Provider(create: (_) => TransactionsApi(api)),
         Provider(create: (_) => CardsApi(api)),
+        Provider(create: (_) => SubscriptionsApi(api)),
         Provider(create: (_) => InvestmentsApi(api)),
         Provider(create: (_) => InsightsApi(api)),
         Provider(create: (_) => PlanningApi(api)),

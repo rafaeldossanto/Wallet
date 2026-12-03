@@ -29,7 +29,7 @@ módulo usar a parte interna de outro.
 | `sync` | Orquestra a leitura do provedor e grava nos módulos de dados e recebe os avisos (webhooks) do provedor como dicas para sincronizar logo, [[Sincronização#Webhooks (desde 2026-10-24, achado A21)]] | `provider`, `connection`, `banking`, `investment` |
 | `provider` | Porta `FinancialDataProvider`, o adaptador da Pluggy e a auditoria das chamadas e o comando que registra os webhooks no provedor | `shared` |
 | `insight` | Visão geral, patrimônio, gasto por categoria | `banking`, `investment` |
-| `planning` | Planejamento do mês: salário − faturas − gastos fixos, os gastos fixos e o salário esperado | `banking`, `shared` |
+| `planning` | Planejamento do mês: salário − faturas − gastos fixos, os gastos fixos e o salário esperado; e as assinaturas dos cartões (mensais detectadas, anuais marcadas à mão) | `banking`, `shared` |
 | `privacy` | A exportação dos dados do usuário (LGPD, acesso e portabilidade): monta o arquivo só com as portas públicas dos outros módulos (`UserProfiles`, `ConnectionRegistry`, `BankingQueries`, `InvestmentQueries`, `PlanningExports`). Ver [[#Exportação dos dados (L9 e L10)]] | `identity`, `connection`, `banking`, `investment`, `planning`, `shared` |
 | `shared` | Dinheiro, erros, paginação, criptografia de coluna, relógio, chaves de texto | — |
 
@@ -189,6 +189,10 @@ sem uma `WALLET_GATEWAY_KEY` real.
 | PUT, DELETE | `/internal/planning/expected-salary` | Define o salário esperado (`{ amount }`) ou volta à previsão automática |
 | GET | `/internal/planning/fixed-expense-suggestions` | Débitos que se repetem todo mês nas contas e ainda não são gastos fixos. Bulkhead `screens` |
 | DELETE | `/internal/planning/fixed-expense-suggestions/{id}` | Dispensa uma sugestão para sempre (204, também se já estava dispensada) |
+| GET | `/internal/subscriptions` | As assinaturas dos cartões: `monthly` (detectadas), `annual` (marcadas à mão) e os dois totais. Bulkhead `screens` |
+| POST, DELETE | `/internal/subscriptions/hidden/{id}` | Oculta uma mensal ("não é assinatura") e desfaz (204; repetir não faz nada; id que não é uma mensal atual: 404 `subscriptions.monthly_not_found`) |
+| POST | `/internal/subscriptions/annual` | Marca uma compra de cartão como plano anual (`{ transactionId }`; 201, também se já estava marcada). 404 `subscriptions.transaction_not_found`, 422 `subscriptions.not_a_card_purchase` |
+| DELETE | `/internal/subscriptions/annual/{id}` | Desmarca (204; não existe ou é de outra pessoa: 404 `subscriptions.annual_not_found`) |
 
 O core **não sabe** se o usuário está no celular ou no navegador: sempre devolve os
 tokens no corpo. Cookie e CORS são assunto do [[BFF]].
@@ -256,7 +260,7 @@ esvaziava o pool para todo mundo, e cada requisição esperava até 30 s por uma
 | Bulkhead | Rotas | Total | Por usuário |
 |---|---|---|---|
 | `search` | `/internal/transactions` com `q` | 3 | 2 |
-| `screens` | `/internal/overview`, `/internal/insights/net-worth`, `/internal/planning/month`, `/internal/planning/fixed-expense-suggestions` (leem vários módulos ou períodos longos) | 5 | 3 |
+| `screens` | `/internal/overview`, `/internal/insights/net-worth`, `/internal/planning/month`, `/internal/planning/fixed-expense-suggestions`, `/internal/subscriptions` (leem vários módulos ou períodos longos) | 5 | 3 |
 | `manual-sync` | `POST /internal/connections/{id}/sync`, segurando a vaga até a rodada em segundo plano acabar | 4 | 2 |
 
   `search` + `screens` (8) ficam abaixo do pool (10): login, leituras simples e as gravações da
@@ -477,7 +481,7 @@ numa transação só, de leitura (uma conexão, um momento).
 | `connections` | `connection.ConnectionRegistry.summariesOf` | Instituição, status, quando vinculou, última sincronização, validade do consentimento. Sem o id do item na Pluggy |
 | `banking` | `banking.BankingQueries.export` | `accounts`, `balances` (saldo por dia), `transactions` (**descrição decifrada**; as que o provedor deixou de informar ficam de fora, como no app) e `bills` |
 | `investments` | `investment.InvestmentQueries.export` | `positions` (as encerradas também, com `closedAt`) e `balances` por dia |
-| `planning` | `planning.PlanningExports` | `expectedSalary` e `fixedExpenses` |
+| `planning` | `planning.PlanningExports` | `expectedSalary`, `fixedExpenses` e `annualSubscriptions` (nome decifrado, valor, data da compra, cartão) |
 
 - **`schemaVersion: 1`** e `exportedAt` no alto. Os nomes dos campos dos registros de exportação (`BankingExport`,
   `InvestmentExport`, `PlanningExport`, `ConnectionSummary`, `UserProfile`) **são o esquema do arquivo**: acrescentar
@@ -639,10 +643,50 @@ criar o gasto fixo normalmente (o app abre o formulário preenchido); `DELETE ..
 - A Pluggy de demonstração gera seis no Itaú (aluguel, condomínio, Enel, Sabesp, Vivo e plano de
   saúde); `DemoPlanningIT` sincroniza `demo-itau` pelo adaptador de verdade e confere.
 
+### Assinaturas dos cartões (desde 2026-12-02)
+
+`GET /internal/subscriptions` mostra o que é cobrado nos cartões de crédito: as **mensais** o core
+detecta nas compras do cartão; as **anuais** a pessoa marca à mão a partir de uma compra do extrato
+(uma cobrança que vem uma vez por ano não dá para detectar).
+
+- **Mensal detectada** (regra no `banking`, `RecurringCardCharges`, exposta por
+  `BankingQueries.recurringCardCharges`): compra de cartão de crédito com a mesma chave de descrição
+  (`TextKeys.key`) **no mesmo cartão** (o mesmo serviço em dois cartões são duas assinaturas), em pelo
+  menos **2 meses**, olhando o mês corrente e os **5** anteriores. As regras de série são as dos
+  débitos recorrentes (`RecurringSeries`, compartilhada com `RecurringDebits`): até 3 dias do mesmo
+  dia, nenhum valor mais que o dobro de outro, mais de 2 por mês em média é hábito, e a série
+  parada (a próxima cobrança já devia ter vindo há mais de 3 dias) fica fora. Por isso a assinatura
+  cancelada, ou que virou anual, some sozinha: nada é gravado sobre as mensais.
+- **Fora** antes de agrupar: transação excluída, entrada (estorno), valor não positivo, compra
+  parcelada (`installmentTotal` > 1) e linha de IOF (a chave tem a palavra `iof`, por
+  `TextKeys.containsWords`), porque o IOF de uma assinatura em dólar também se repete todo mês.
+- **Valor** da mensal = a **última** cobrança, não a média (dólar varia com o câmbio e o preço
+  sobe); **nome** = a descrição da última cobrança, como o banco escreveu; **dia** = o mais comum.
+  O IOF não entra no valor.
+- **Id** da mensal: `<id do cartão>-<impressão digital>` (`DataCipher.fingerprint` da chave da
+  descrição, 32 hex), em `SubscriptionId`. Não diz nada da descrição a quem o vê numa URL ou num log.
+- **Ocultar** ("não é assinatura") grava em `hidden_card_subscriptions` o cartão e a impressão
+  digital (`INSERT ... ON CONFLICT DO NOTHING`, como as dispensas); desfazer apaga a linha. Ocultar
+  um id que não está entre as mensais atuais da pessoa é 404, e repetir é 204.
+- **Anual marcada**: `POST /internal/subscriptions/annual` copia da compra o cartão, a descrição
+  (cifrada em repouso, até 80 caracteres), o valor e a data para `annual_subscriptions`, com o id da
+  compra e **sem FK** para a transação: a retenção apaga transações antigas e a marca tem de
+  sobreviver. Só vale saída de cartão de crédito que não seja parcelada (senão 422); a transação
+  que não existe, é de outra pessoa ou foi apagada é 404. Marcar de novo devolve a existente (201).
+- **`nextRenewal`** = o primeiro `chargedOn.plusYears(n)`, com `n >= 1`, que seja hoje ou depois
+  (`WalletTime.today(clock)`): 29/02 vira 28/02 nos anos sem ele. Calculado a cada leitura.
+- **Ordem e totais** (`Subscriptions`, regra pura): `monthly` por dia do mês e nome, `annual` por
+  `nextRenewal` e nome; `monthlyTotal` e `annualTotal` somam os valores listados (`"0.00"` se vazio).
+- Lê no máximo seis meses de transações de cartão, decifrando as descrições em memória: por isso o
+  bulkhead `screens`.
+- **Testes:** `RecurringCardChargesTest`, `SubscriptionsTest` (unitários) e `SubscriptionFlowIT`
+  (sincroniza com a Pluggy simulada e passa por todas as rotas, o isolamento entre usuários e
+  as chamadas repetidas ao mesmo tempo).
+
 ## Testes
 
 - Unitário (`*Test`, pelo Surefire no `mvn test`): sem Docker (mappers, normalização de sinal, regras de sync,
-  `RecurringDebitsTest` e `FixedExpenseSuggestionsTest` para as sugestões de gasto fixo).
+  `RecurringDebitsTest` e `FixedExpenseSuggestionsTest` para as sugestões de gasto fixo, `RecurringCardChargesTest` e `SubscriptionsTest` para as assinaturas).
 - Integração (`*IT`, pelo Failsafe no `mvn verify`): Testcontainers com Postgres + WireMock para a Pluggy.
   No Docker, o banco de cada teste aparece como `wallet-core-test-db-xxxx` e é apagado no fim, mesmo
   se o Docker fechar no meio (AutoRemove). São os únicos containers que o core cria.

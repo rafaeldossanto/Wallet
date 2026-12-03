@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
@@ -13,6 +14,8 @@ import '../../features/investments/presentation/investments_screen.dart';
 import '../../features/overview/presentation/overview_screen.dart';
 import '../../features/planning/presentation/planning_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/subscriptions/data/subscriptions_api.dart';
+import '../../features/subscriptions/presentation/subscriptions_controller.dart';
 import '../../features/transactions/presentation/transactions_screen.dart';
 import '../session/session_controller.dart';
 import 'adaptive_shell.dart';
@@ -30,7 +33,13 @@ GoRouter createRouter(SessionController session) => GoRouter(
         GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
         GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, navigationShell) => AdaptiveShell(navigationShell: navigationShell),
+          // The subscriptions are read by three branches (overview, statement and cards), so they
+          // live here, and end with the session.
+          builder: (context, state, navigationShell) => ChangeNotifierProvider(
+            create: (context) =>
+                SubscriptionsController(context.read<SubscriptionsApi>(), dataChanges: context.read())..load(),
+            child: AdaptiveShell(navigationShell: navigationShell),
+          ),
           branches: [
             _branch('/home', (context, state) => buildOverview(context)),
             _branch('/transactions',

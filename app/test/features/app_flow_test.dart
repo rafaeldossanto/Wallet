@@ -107,6 +107,7 @@ void main() {
       bff.signedIn();
       bff.json('GET', '/api/home', Fixtures.home(unavailable: ['creditCards']));
       bff.json('GET', '/api/planning', Fixtures.plan());
+      bff.json('GET', '/api/subscriptions', Fixtures.subscriptions());
       await openApp(tester);
 
       expect(find.text('R\$ 23.456,78'), findsOneWidget);
