@@ -1,6 +1,6 @@
 ---
 tags: [arquitetura, banco]
-atualizado: 2026-10-24
+atualizado: 2026-12-03
 ---
 
 # Modelo de Dados
@@ -21,8 +21,10 @@ erDiagram
     users ||--o{ dismissed_fixed_expense_suggestions : "dispensa"
     users ||--o{ hidden_card_subscriptions : "oculta"
     users ||--o{ annual_subscriptions : "marca"
+    users ||--o{ card_positions : "ordena"
     accounts ||--o{ hidden_card_subscriptions : "no cartão"
     accounts ||--o{ annual_subscriptions : "no cartão"
+    accounts ||--o{ card_positions : "posição do cartão"
     connections ||--o{ accounts : "tem"
     connections ||--o{ investments : "tem"
     connections ||--o{ sync_runs : "registra"
@@ -183,6 +185,13 @@ de sobreviver), `name` (**cifrado**, `VARCHAR(512)`; cópia da descrição da co
 que zero), `charged_on` (a data da compra), `created_at`. Único por (`user_id`, `transaction_id`).
 A próxima renovação não é gravada: sai de `charged_on` a cada leitura.
 
+**card_positions** (V19) — a ordem que a pessoa deu aos cartões de crédito: `user_id` (FK `users`,
+cascata), `account_id` (FK `accounts`, cascata; o cartão), `position` (inteiro, `>= 0`; 0 é o
+primeiro). Chave primária (`user_id`, `account_id`) e índice em `account_id` para a cascata. Salvar
+a ordem apaga as linhas da pessoa e grava as novas, de 0 a n-1, numa transação só. Cartão sem linha
+(conectado depois, ou fora de uma lista parcial) vem depois dos posicionados, por `created_at`, que
+também é a ordem inteira de quem nunca escolheu. Ver [[Core#Ordem dos cartões (desde 2026-12-03)]].
+
 **access_records** (V14) — os registros de acesso do Marco Civil da Internet (art. 15): `id`, `user_id`
 (**sem FK**, de propósito), `event` (`LOGIN` ou `REFRESH`), `ip` (**cifrado**), `occurred_at`. Uma linha a cada login com sucesso e a cada
 refresh. Sem FK porque o registro tem de sobreviver à exclusão da conta pelos 6 meses (obrigação legal, LGPD art. 16, I). Nenhuma rota lê esta
@@ -238,7 +247,7 @@ tabela: o acesso só acontece por ordem judicial, direto no banco. Apagada toda 
   3. O cascade do schema leva `connections`, `accounts`, `transactions`, `balance_snapshots`,
      `credit_card_bills`, `investments`, `investment_snapshots`, `sync_runs`, `fixed_expenses`,
      `planning_settings`, `dismissed_fixed_expense_suggestions`, `hidden_card_subscriptions`,
-     `annual_subscriptions`, `refresh_tokens`, `email_tokens`,
+     `annual_subscriptions`, `card_positions`, `refresh_tokens`, `email_tokens`,
      `recovery_codes` e `email_notices`. (`login_throttles` não tem FK: as linhas somem sozinhas em
      um dia. `access_records` também não tem, de propósito: os registros de acesso ficam 6 meses depois da
      exclusão, como a lei manda.)
