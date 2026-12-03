@@ -63,6 +63,9 @@ extension ErrorMessages on AppLocalizations {
         'planning.fixed_expense_not_found' => errorFixedExpenseNotFound,
         'planning.fixed_expense_limit' => errorFixedExpenseLimit,
         'planning.fixed_expense_suggestion_not_found' => errorFixedExpenseSuggestionNotFound,
+        'subscriptions.transaction_not_found' => errorSubscriptionTransactionNotFound,
+        'subscriptions.not_a_card_purchase' => errorSubscriptionNotACardPurchase,
+        'subscriptions.monthly_not_found' || 'subscriptions.annual_not_found' => errorSubscriptionNotFound,
         _ => errorUnexpected,
       };
 

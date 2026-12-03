@@ -1474,6 +1474,120 @@ abstract class AppLocalizations {
   /// **'Ver planejamento'**
   String get overviewSeePlanning;
 
+  /// No description provided for @actionUndo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get actionUndo;
+
+  /// No description provided for @subscriptionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinaturas'**
+  String get subscriptionsTitle;
+
+  /// No description provided for @subscriptionsPerMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} por mês'**
+  String subscriptionsPerMonth(String amount);
+
+  /// No description provided for @subscriptionsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 assinatura} other{{count} assinaturas}}'**
+  String subscriptionsCount(int count);
+
+  /// No description provided for @subscriptionsEveryDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo dia {day}'**
+  String subscriptionsEveryDay(int day);
+
+  /// No description provided for @subscriptionsAnnual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anuais'**
+  String get subscriptionsAnnual;
+
+  /// No description provided for @subscriptionsRenewsOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renova em {date}'**
+  String subscriptionsRenewsOn(String date);
+
+  /// No description provided for @subscriptionsUnknownCard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cartão'**
+  String get subscriptionsUnknownCard;
+
+  /// No description provided for @subscriptionsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma assinatura nos cartões ainda. Uma cobrança mensal aparece aqui a partir da segunda vez no mesmo cartão.'**
+  String get subscriptionsEmpty;
+
+  /// No description provided for @subscriptionsAnnualHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano anual? Marque a compra no Extrato.'**
+  String get subscriptionsAnnualHint;
+
+  /// No description provided for @subscriptionsSeeInCards.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver em Cartões'**
+  String get subscriptionsSeeInCards;
+
+  /// No description provided for @subscriptionsNextAnnual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima anual: {name} em {date}'**
+  String subscriptionsNextAnnual(String name, String date);
+
+  /// No description provided for @subscriptionNotOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é assinatura'**
+  String get subscriptionNotOne;
+
+  /// No description provided for @subscriptionRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Removida das assinaturas'**
+  String get subscriptionRemoved;
+
+  /// No description provided for @subscriptionMarkAnnual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar como assinatura anual'**
+  String get subscriptionMarkAnnual;
+
+  /// No description provided for @subscriptionUnmarkAnnual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desmarcar assinatura anual'**
+  String get subscriptionUnmarkAnnual;
+
+  /// No description provided for @subscriptionMarkedAnnual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcada como assinatura anual'**
+  String get subscriptionMarkedAnnual;
+
+  /// No description provided for @subscriptionUnmarkedAnnual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura anual desmarcada'**
+  String get subscriptionUnmarkedAnnual;
+
+  /// No description provided for @subscriptionAnnualBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura anual'**
+  String get subscriptionAnnualBadge;
+
   /// No description provided for @connectionsEmpty.
   ///
   /// In pt, this message translates to:
@@ -2505,6 +2619,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Essa sugestão não está mais disponível.'**
   String get errorFixedExpenseSuggestionNotFound;
+
+  /// No description provided for @errorSubscriptionTransactionNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa compra não foi encontrada.'**
+  String get errorSubscriptionTransactionNotFound;
+
+  /// No description provided for @errorSubscriptionNotACardPurchase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só dá para marcar compras à vista no cartão de crédito.'**
+  String get errorSubscriptionNotACardPurchase;
+
+  /// No description provided for @errorSubscriptionNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa assinatura não existe mais. Atualize a tela.'**
+  String get errorSubscriptionNotFound;
 
   /// No description provided for @errorUnexpected.
   ///

@@ -9,6 +9,9 @@ import '../../../core/state/loadable.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/limit_bar.dart';
 import '../../../core/widgets/loadable_view.dart';
+import '../../overview/presentation/overview_screen.dart';
+import '../../subscriptions/presentation/subscriptions_controller.dart';
+import '../../subscriptions/presentation/subscriptions_panel.dart';
 import '../data/cards_api.dart';
 
 class CardsController extends LoadController<List<CreditCard>> {
@@ -20,6 +23,7 @@ class CardsController extends LoadController<List<CreditCard>> {
   Future<List<CreditCard>> fetch() => _api.cards();
 }
 
+/// The cards, and beside them (above, on a phone) what they are charged every month.
 class CardsScreen extends StatelessWidget {
   const CardsScreen({super.key});
 
@@ -30,17 +34,25 @@ class CardsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navCards)),
       body: RefreshIndicator(
-        onRefresh: controller.refresh,
-        child: LoadableView(
-          state: controller.state,
-          onRetry: controller.load,
-          builder: (context, cards) => cards.isEmpty
-              ? ListView(children: [EmptyState(icon: Icons.credit_card_off_outlined, message: l10n.cardsEmpty)])
-              : ListView(
-                  padding: const EdgeInsets.all(16),
+        onRefresh: () => Future.wait([controller.refresh(), context.read<SubscriptionsController>().refresh()]),
+        child: switch (controller.state) {
+          Loading<List<CreditCard>>() => const Center(child: CircularProgressIndicator()),
+          Failed<List<CreditCard>>(:final error) => ErrorView(error: error, onRetry: controller.load),
+          Loaded<List<CreditCard>>(:final value) when value.isEmpty =>
+            ListView(children: [EmptyState(icon: Icons.credit_card_off_outlined, message: l10n.cardsEmpty)]),
+          Loaded<List<CreditCard>>(:final value) => LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= OverviewScreen.twoColumnsWidth;
+                final cards = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final card in value) ...[_CardDetails(card: card), const SizedBox(height: 16)]],
+                );
+                final subscriptions = SubscriptionsPanel(cardLabels: {for (final card in value) card.accountId: card.label});
+                return ListView(
+                  padding: EdgeInsets.fromLTRB(wide ? 8 : 16, 16, wide ? 24 : 16, 24),
                   children: [
                     ContentWidth(
-                      maxWidth: 900,
+                      maxWidth: 1320,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -48,13 +60,24 @@ class CardsScreen extends StatelessWidget {
                             RefreshErrorBanner(error: controller.refreshError!),
                             const SizedBox(height: 16),
                           ],
-                          for (final card in cards) ...[_CardDetails(card: card), const SizedBox(height: 16)],
+                          if (wide)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 3, child: cards),
+                                const SizedBox(width: 16),
+                                Expanded(flex: 2, child: subscriptions),
+                              ],
+                            )
+                          else ...[subscriptions, const SizedBox(height: 16), cards],
                         ],
                       ),
                     ),
                   ],
-                ),
-        ),
+                );
+              },
+            ),
+        },
       ),
     );
   }

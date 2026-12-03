@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/models/account.dart';
 import '../../../core/models/transaction.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/loadable_view.dart';
+import '../../subscriptions/presentation/subscriptions_controller.dart';
 import '../data/transactions_api.dart';
 import 'transaction_tile.dart';
 import 'transactions_controller.dart';
@@ -81,6 +83,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
     final entries = _group(controller.items);
     final names = controller.accountNames;
+    final subscriptions = context.watch<SubscriptionsController>();
     return RefreshIndicator(
       onRefresh: controller.reload,
       child: ListView.builder(
@@ -98,12 +101,68 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
                   child: Text(Dates.dayHeader(day, l10n), style: Theme.of(context).textTheme.labelLarge),
                 ),
-              _Row(:final transaction) => TransactionTile(transaction: transaction, accountName: names[transaction.accountId]),
+              _Row(:final transaction) => TransactionTile(
+                  transaction: transaction,
+                  accountName: names[transaction.accountId],
+                  annualSubscription: subscriptions.annualOf(transaction.id) != null,
+                  onTap: _canMarkAsSubscription(controller, subscriptions, transaction)
+                      ? () => _showActions(context, transaction)
+                      : null,
+                ),
             },
           );
         },
       ),
     );
+  }
+
+  /// A yearly plan can be made of a one-time purchase on a credit card: not a bank account's
+  /// movement, not an inflow and not an installment. It is told only once the list of marked
+  /// purchases is there, or a purchase already marked would be offered again.
+  static bool _canMarkAsSubscription(
+      TransactionsController controller, SubscriptionsController subscriptions, Transaction transaction) {
+    final installments = transaction.installmentTotal;
+    final account = controller.accounts.where((account) => account.id == transaction.accountId).firstOrNull;
+    return subscriptions.isLoaded &&
+        account?.kind == AccountKind.creditCard &&
+        !transaction.isInflow &&
+        (installments == null || installments == 1);
+  }
+
+  Future<void> _showActions(BuildContext context, Transaction transaction) async {
+    final controller = context.read<SubscriptionsController>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final marked = controller.annualOf(transaction.id);
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(marked == null ? Icons.event_repeat_outlined : Icons.event_busy_outlined),
+              title: Text(marked == null ? l10n.subscriptionMarkAnnual : l10n.subscriptionUnmarkAnnual),
+              onTap: () => Navigator.pop(sheet, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    final error = marked == null ? await controller.markAnnual(transaction.id) : await controller.unmarkAnnual(marked.id);
+    final message = error != null
+        ? l10n.errorMessage(error)
+        : marked == null
+            ? l10n.subscriptionMarkedAnnual
+            : l10n.subscriptionUnmarkedAnnual;
+    // The last change's message, not the queue of the ones before it.
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// The BFF sends the newest first; a header goes in front of each new day.

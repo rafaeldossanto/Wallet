@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:wallet/core/l10n/l10n.dart';
 import 'package:wallet/core/state/data_changes.dart';
 import 'package:wallet/core/theme/app_theme.dart';
+import 'package:wallet/features/subscriptions/data/subscriptions_api.dart';
+import 'package:wallet/features/subscriptions/presentation/subscriptions_controller.dart';
 import 'package:wallet/features/transactions/data/transactions_api.dart';
 import 'package:wallet/features/transactions/presentation/transactions_controller.dart';
 import 'package:wallet/features/transactions/presentation/transactions_screen.dart';
@@ -19,6 +21,7 @@ void main() {
   setUp(() {
     bff = FakeBff();
     bff.json('GET', '/api/accounts', [Fixtures.account()]);
+    bff.json('GET', '/api/subscriptions', Fixtures.subscriptions(monthly: [], annual: [], monthlyTotal: '0.00', annualTotal: '0.00'));
   });
 
   Future<TransactionsController> openStatement(WidgetTester tester) async {
@@ -29,7 +32,13 @@ void main() {
       locale: const Locale('pt', 'BR'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-      home: ChangeNotifierProvider.value(value: controller..start(), child: const TransactionsScreen()),
+      home: MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: controller..start()),
+          ChangeNotifierProvider(create: (_) => SubscriptionsController(SubscriptionsApi(fakeClient(bff)))..load()),
+        ],
+        child: const TransactionsScreen(),
+      ),
     ));
     await tester.pumpAndSettle();
     return controller;

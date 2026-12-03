@@ -839,6 +839,81 @@ class AppLocalizationsPt extends AppLocalizations {
   String get overviewSeePlanning => 'Ver planejamento';
 
   @override
+  String get actionUndo => 'Desfazer';
+
+  @override
+  String get subscriptionsTitle => 'Assinaturas';
+
+  @override
+  String subscriptionsPerMonth(String amount) {
+    return '$amount por mês';
+  }
+
+  @override
+  String subscriptionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assinaturas',
+      one: '1 assinatura',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionsEveryDay(int day) {
+    return 'Todo dia $day';
+  }
+
+  @override
+  String get subscriptionsAnnual => 'Anuais';
+
+  @override
+  String subscriptionsRenewsOn(String date) {
+    return 'Renova em $date';
+  }
+
+  @override
+  String get subscriptionsUnknownCard => 'Cartão';
+
+  @override
+  String get subscriptionsEmpty =>
+      'Nenhuma assinatura nos cartões ainda. Uma cobrança mensal aparece aqui a partir da segunda vez no mesmo cartão.';
+
+  @override
+  String get subscriptionsAnnualHint =>
+      'Plano anual? Marque a compra no Extrato.';
+
+  @override
+  String get subscriptionsSeeInCards => 'Ver em Cartões';
+
+  @override
+  String subscriptionsNextAnnual(String name, String date) {
+    return 'Próxima anual: $name em $date';
+  }
+
+  @override
+  String get subscriptionNotOne => 'Não é assinatura';
+
+  @override
+  String get subscriptionRemoved => 'Removida das assinaturas';
+
+  @override
+  String get subscriptionMarkAnnual => 'Marcar como assinatura anual';
+
+  @override
+  String get subscriptionUnmarkAnnual => 'Desmarcar assinatura anual';
+
+  @override
+  String get subscriptionMarkedAnnual => 'Marcada como assinatura anual';
+
+  @override
+  String get subscriptionUnmarkedAnnual => 'Assinatura anual desmarcada';
+
+  @override
+  String get subscriptionAnnualBadge => 'Assinatura anual';
+
+  @override
   String get connectionsEmpty =>
       'Nenhuma conexão ainda. Conecte seu banco no Meu Pluggy e vincule aqui pelo Item ID.';
 
@@ -1455,6 +1530,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorFixedExpenseSuggestionNotFound =>
       'Essa sugestão não está mais disponível.';
+
+  @override
+  String get errorSubscriptionTransactionNotFound =>
+      'Essa compra não foi encontrada.';
+
+  @override
+  String get errorSubscriptionNotACardPurchase =>
+      'Só dá para marcar compras à vista no cartão de crédito.';
+
+  @override
+  String get errorSubscriptionNotFound =>
+      'Essa assinatura não existe mais. Atualize a tela.';
 
   @override
   String get errorUnexpected => 'Algo deu errado. Tente de novo.';

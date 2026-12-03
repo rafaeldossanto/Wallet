@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/format/dates.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/credit_card.dart';
+import '../../../core/models/subscription.dart';
 import '../../../core/router/adaptive_shell.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/state/loadable.dart';
@@ -19,6 +20,7 @@ import '../../calendar/presentation/calendar_controller.dart';
 import '../../planning/data/planning_api.dart';
 import '../../planning/presentation/plan_bar.dart';
 import '../../planning/presentation/planning_controller.dart';
+import '../../subscriptions/presentation/subscriptions_controller.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import '../data/home_api.dart';
 import 'overview_controller.dart';
@@ -43,6 +45,7 @@ class OverviewScreen extends StatelessWidget {
             controller.refresh(),
             context.read<CalendarController>().refresh(),
             context.read<PlanningController>().refresh(),
+            context.read<SubscriptionsController>().refresh(),
           ]),
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -141,6 +144,7 @@ class _Dashboard extends StatelessWidget {
     const day = SpendingListCard();
     final accounts = _AccountsCard(data: data);
     final cards = _CardsCard(data: data);
+    const subscriptions = _SubscriptionsCard();
     final recent = _RecentTransactionsCard(data: data);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -152,7 +156,7 @@ class _Dashboard extends StatelessWidget {
             children: [
               Expanded(flex: 3, child: Column(children: [netWorth, gap, month, gap, leftover, gap, accounts, gap, recent])),
               const SizedBox(width: 16),
-              Expanded(flex: 2, child: Column(children: [calendar, gap, day, gap, cards])),
+              Expanded(flex: 2, child: Column(children: [calendar, gap, day, gap, cards, gap, subscriptions])),
             ],
           )
         else if (medium) ...[
@@ -169,11 +173,31 @@ class _Dashboard extends StatelessWidget {
           gap,
           cards,
           gap,
+          subscriptions,
+          gap,
           accounts,
           gap,
           recent,
         ]
-        else ...[netWorth, gap, calendar, gap, day, gap, month, gap, leftover, gap, cards, gap, accounts, gap, recent],
+        else ...[
+          netWorth,
+          gap,
+          calendar,
+          gap,
+          day,
+          gap,
+          month,
+          gap,
+          leftover,
+          gap,
+          cards,
+          gap,
+          subscriptions,
+          gap,
+          accounts,
+          gap,
+          recent,
+        ],
       ],
     );
   }
@@ -298,6 +322,44 @@ class _LeftoverCard extends StatelessWidget {
               if (value.salary.predicted)
                 Text(l10n.overviewLeftoverPredicted,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ),
+      },
+    );
+  }
+}
+
+/// What the cards are charged every month, in one line; the way to the cards screen, where they
+/// are listed. A failure here stays in this card.
+class _SubscriptionsCard extends StatelessWidget {
+  const _SubscriptionsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return SectionCard(
+      title: l10n.subscriptionsTitle,
+      trailing: TextButton(onPressed: () => context.go('/cards'), child: Text(l10n.subscriptionsSeeInCards)),
+      child: switch (context.watch<SubscriptionsController>().state) {
+        Loading<Subscriptions>() => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+          ),
+        Failed<Subscriptions>() => const UnavailableNotice(),
+        Loaded<Subscriptions>(:final value) when value.isEmpty => Text(l10n.subscriptionsEmpty),
+        Loaded<Subscriptions>(:final value) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.subscriptionsPerMonth(value.monthlyTotal.format()), style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text(l10n.subscriptionsCount(value.monthly.length), style: muted),
+              if (value.annual.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(l10n.subscriptionsNextAnnual(value.annual.first.name, Dates.short(value.annual.first.nextRenewal)),
+                    style: muted),
+              ],
             ],
           ),
       },
