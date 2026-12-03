@@ -1,6 +1,7 @@
 package com.wallet.bff.controller;
 
 import com.wallet.bff.auth.CurrentUserId;
+import com.wallet.bff.model.dto.request.CardOrderRequest;
 import com.wallet.bff.model.dto.response.AccountResponse;
 import com.wallet.bff.model.dto.response.BillResponse;
 import com.wallet.bff.model.dto.response.CreditCardResponse;
@@ -9,13 +10,18 @@ import com.wallet.bff.model.dto.response.InvestmentHistoryResponse;
 import com.wallet.bff.model.dto.response.PageResponse;
 import com.wallet.bff.model.dto.response.PortfolioResponse;
 import com.wallet.bff.model.dto.response.TransactionResponse;
+import com.wallet.bff.service.CardOrderService;
 import com.wallet.bff.service.InvestmentPeriod;
 import com.wallet.bff.service.ScreenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.YearMonth;
@@ -30,6 +36,7 @@ import java.util.UUID;
 public class ScreenController {
 
     private final ScreenService screenService;
+    private final CardOrderService cardOrderService;
 
     @GetMapping("/api/transactions")
     public PageResponse<TransactionResponse> transactions(@RequestParam(required = false) String from,
@@ -58,6 +65,13 @@ public class ScreenController {
     @GetMapping("/api/cards")
     public List<CreditCardResponse> cards(@CurrentUserId UUID userId) {
         return screenService.cards(userId);
+    }
+
+    /** The order of the cards on the cards screen and on the home; the cards left out of the list go last. */
+    @PutMapping("/api/cards/order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void saveCardOrder(@CurrentUserId UUID userId, @RequestBody CardOrderRequest request) {
+        cardOrderService.save(userId, request);
     }
 
     @GetMapping("/api/cards/{accountId}/bills")
