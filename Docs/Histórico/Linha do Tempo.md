@@ -402,3 +402,15 @@ atualizado: 2026-10-19
   Tailscale serve o HTTPS no nome da máquina na rede dele (`wallet.<rede>.ts.net`). Nenhuma porta de
   entrada fica aberta (nem a 22: o SSH também passa pelo Tailscale), e o iPhone usa o app do Tailscale
   ligado. Passo a passo em [[Deploy]].
+- **v0.1.9** (build 10) publicada a pedido do Rafael, com Windows, Android e iOS. O primeiro build do
+  APK falhou por um 429 do Maven Central (limite de requisições, transitório) e passou ao rodar de novo.
+- **Assinaturas nos cartões**, a pedido do Rafael, que queria ver com destaque o que é cobrado todo mês
+  e em qual cartão. As mensais são detectadas sozinhas nas compras do cartão: a mesma descrição no mesmo
+  cartão, em pelo menos 2 dos últimos 6 meses, com as regras de série dos débitos recorrentes (agora em
+  `RecurringSeries`). Parceladas e linhas de IOF ficam fora, e assinatura cancelada some quando a
+  cobrança do mês não vem. "Não é assinatura" oculta uma mensal, e dá para desfazer. Como o Open Finance
+  só guarda 12 meses, uma cobrança anual não se detecta: o Rafael escolheu marcar à mão no Extrato. A
+  marcação guarda uma cópia da compra, que sobrevive à retenção, e o app mostra a próxima renovação
+  (V18). A aba Cartões passou a usar a largura toda, como o Início: os cartões ficam à esquerda e o
+  painel de Assinaturas à direita (no celular, em cima). O Início ganhou um resumo com o total por mês.
+  Ver [[Core]], [[BFF]] e [[App Flutter]].
