@@ -15,7 +15,8 @@ import 'subscriptions_controller.dart';
 class SubscriptionsPanel extends StatelessWidget {
   const SubscriptionsPanel({super.key, required this.cardLabels});
 
-  /// Card account id to the card's name, to say which card each charge is on.
+  /// Card account id to the card's name, to say which card each charge is on. The map's order is
+  /// the order of the cards on the screen, and the groups follow it.
   final Map<String, String> cardLabels;
 
   @override
@@ -56,7 +57,7 @@ class _Content extends StatelessWidget {
           Text(l10n.subscriptionsPerMonth(subscriptions.monthlyTotal.format()), style: theme.textTheme.headlineSmall),
           const SizedBox(height: 4),
           Text(l10n.subscriptionsCount(monthly.length), style: muted),
-          for (final group in _groupByCard(monthly)) ...[
+          for (final group in _groupByCard(monthly, cardLabels.keys.toList())) ...[
             const SizedBox(height: 16),
             _CardGroup(
               label: cardLabels[group.accountId] ?? l10n.subscriptionsUnknownCard,
@@ -80,14 +81,16 @@ class _Content extends StatelessWidget {
     );
   }
 
-  /// The cards in the order the server's list first meets them; inside each, the server's order
-  /// (by day of the month).
-  static List<_Group> _groupByCard(List<MonthlySubscription> monthly) {
+  /// The cards in [cardOrder]; one that is not there goes last, in the order the server's list
+  /// first meets it. Inside each, the server's order (by day of the month).
+  static List<_Group> _groupByCard(List<MonthlySubscription> monthly, List<String> cardOrder) {
     final groups = <String, List<MonthlySubscription>>{};
     for (final subscription in monthly) {
       groups.putIfAbsent(subscription.accountId, () => []).add(subscription);
     }
-    return [for (final entry in groups.entries) _Group(entry.key, entry.value)];
+    final known = [for (final accountId in cardOrder) if (groups.containsKey(accountId)) accountId];
+    final unknown = [for (final accountId in groups.keys) if (!cardOrder.contains(accountId)) accountId];
+    return [for (final accountId in [...known, ...unknown]) _Group(accountId, groups[accountId]!)];
   }
 }
 

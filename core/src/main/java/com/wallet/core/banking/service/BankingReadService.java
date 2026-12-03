@@ -24,6 +24,7 @@ import com.wallet.core.banking.repository.AccountRepository;
 import com.wallet.core.banking.repository.AccountTransactionRepository;
 import com.wallet.core.banking.repository.BalanceSnapshotRepository;
 import com.wallet.core.banking.repository.BankingAggregates;
+import com.wallet.core.banking.repository.CardPositions;
 import com.wallet.core.banking.repository.CreditCardBillRepository;
 import com.wallet.core.banking.repository.TransactionDescriptions;
 import com.wallet.core.banking.repository.TransactionFilter;
@@ -79,6 +80,7 @@ public class BankingReadService implements BankingQueries {
     private final CreditCardBillRepository bills;
     private final BalanceSnapshotRepository balanceSnapshots;
     private final BankingAggregates aggregates;
+    private final CardPositions cardPositions;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -123,11 +125,14 @@ public class BankingReadService implements BankingQueries {
                 page, matching.size());
     }
 
+    /** In the order the user chose; the cards they did not place come after, oldest first ({@link CardOrder}). */
     @Transactional(readOnly = true)
     public List<CreditCardResponse> listCreditCards(UUID userId) {
         LocalDate today = WalletTime.today(clock);
-        return accounts.findByUserIdOrderByCreatedAtAsc(userId).stream()
+        List<Account> cards = accounts.findByUserIdOrderByCreatedAtAsc(userId).stream()
                 .filter(account -> account.getKind().isCreditCard())
+                .toList();
+        return CardOrder.sort(cards, cardPositions.of(userId)).stream()
                 .map(card -> BankingReadMapper.toCardResponse(card, currentBill(card, today)))
                 .toList();
     }

@@ -2,6 +2,7 @@ package com.wallet.bff.client;
 
 import com.wallet.bff.model.dto.request.AccountDeletionRequest;
 import com.wallet.bff.model.dto.request.AnnualSubscriptionRequest;
+import com.wallet.bff.model.dto.request.CardOrderRequest;
 import com.wallet.bff.model.dto.request.ConnectTokenRequest;
 import com.wallet.bff.model.dto.request.EmailChangeRequest;
 import com.wallet.bff.model.dto.request.EmailTokenRequest;
@@ -220,6 +221,11 @@ public class CoreApi {
 
     public List<CreditCardResponse> creditCards() {
         return client.get(CoreRouteGroup.READS, "/internal/credit-cards", Map.of(), new ParameterizedTypeReference<>() {});
+    }
+
+    /** The core checks the ids and answers {@code cards.invalid_order}; they go through as they came. */
+    public void saveCardOrder(CardOrderRequest request) {
+        client.put(CoreRouteGroup.READS, "/internal/cards/order", request);
     }
 
     public List<BillResponse> bills(UUID accountId) {

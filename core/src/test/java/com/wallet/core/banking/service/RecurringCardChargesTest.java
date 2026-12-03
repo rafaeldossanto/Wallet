@@ -102,6 +102,81 @@ class RecurringCardChargesTest {
                 charge("2026-11-14", "STREAMING VIDEO", "39.90")), later, MIN_MONTHS)).isEmpty();
     }
 
+    /** The monthly plan was swapped for a longer one: the big charge says so before the next monthly is overdue. */
+    @Test
+    void aMonthlySeriesFollowedByAMuchBiggerChargeIsNotFoundAsMonthly() {
+        List<AccountTransaction> charges = new ArrayList<>();
+        for (String month : List.of("07", "08", "09", "10", "11")) {
+            charges.add(charge("2026-" + month + "-12", "STREAMING VIDEO", "110.00"));
+        }
+        charges.add(charge("2026-12-01", "STREAMING VIDEO", "1100.00"));
+
+        assertThat(RecurringCardCharges.find(charges, PERIOD, MIN_MONTHS)).isEmpty();
+    }
+
+    /** Twice the last charge is still the same plan; only more than twice is another one. */
+    @Test
+    void aLaterChargeOfExactlyTwiceTheLastOneDoesNotEndTheSeries() {
+        assertThat(find(charge("2026-10-12", "STREAMING VIDEO", "110.00"), charge("2026-11-12", "STREAMING VIDEO", "110.00"),
+                charge("2026-12-01", "STREAMING VIDEO", "220.00"))).hasSize(1);
+    }
+
+    /** A one-off purchase at the same place: the monthly one charged again after it, so it goes on. */
+    @Test
+    void aMonthlySeriesThatGoesOnAfterABigOneOffPurchaseIsStillFound() {
+        List<RecurringCardCharge> found = find(
+                charge("2026-09-12", "STREAMING VIDEO", "110.00"),
+                charge("2026-10-12", "STREAMING VIDEO", "110.00"),
+                charge("2026-10-20", "STREAMING VIDEO", "1100.00"),
+                charge("2026-11-12", "STREAMING VIDEO", "110.00"));
+
+        assertThat(found).singleElement().satisfies(subscription -> {
+            assertThat(subscription.lastAmount()).isEqualTo(Money.of("110.00"));
+            assertThat(subscription.months()).isEqualTo(3);
+        });
+    }
+
+    /** The big charge came before the last monthly one: it is not "after" the series. */
+    @Test
+    void aBigChargeBeforeTheLastMonthlyOneDoesNotEndTheSeries() {
+        assertThat(find(
+                charge("2026-09-12", "STREAMING VIDEO", "110.00"),
+                charge("2026-10-05", "STREAMING VIDEO", "1100.00"),
+                charge("2026-10-12", "STREAMING VIDEO", "110.00"),
+                charge("2026-11-12", "STREAMING VIDEO", "110.00"))).hasSize(1);
+    }
+
+    /** The plan changed on one card; the same service on another card is not affected. */
+    @Test
+    void aBigChargeOnAnotherCardDoesNotEndTheSeries() {
+        List<RecurringCardCharge> found = find(
+                charge(CARD, "2026-10-12", "STREAMING VIDEO", "110.00"),
+                charge(CARD, "2026-11-12", "STREAMING VIDEO", "110.00"),
+                charge(OTHER_CARD, "2026-12-01", "STREAMING VIDEO", "1100.00"));
+
+        assertThat(found).extracting(RecurringCardCharge::accountId).containsExactly(CARD);
+    }
+
+    /** A bigger charge with another description is another purchase altogether. */
+    @Test
+    void aBigChargeWithAnotherDescriptionDoesNotEndTheSeries() {
+        assertThat(find(charge("2026-10-12", "STREAMING VIDEO", "110.00"), charge("2026-11-12", "STREAMING VIDEO", "110.00"),
+                charge("2026-12-01", "STREAMING VIDEO ANUAL", "1100.00"))).hasSize(1);
+    }
+
+    /** A refund or an installment of that size is not the plan being charged. */
+    @Test
+    void aBigRefundOrInstallmentAfterTheSeriesDoesNotEndIt() {
+        AccountTransaction refund = charge("2026-12-01", "STREAMING VIDEO", "1100.00");
+        refund.setDirection(Direction.INFLOW);
+        AccountTransaction installment = charge("2026-12-01", "STREAMING VIDEO", "1100.00");
+        installment.setInstallmentNumber(1);
+        installment.setInstallmentTotal(12);
+
+        assertThat(find(charge("2026-10-12", "STREAMING VIDEO", "110.00"), charge("2026-11-12", "STREAMING VIDEO", "110.00"),
+                refund, installment)).hasSize(1);
+    }
+
     /** The plan in installments ends, and each installment is a share of one purchase. */
     @Test
     void anInstallmentPurchaseIsLeftOut() {

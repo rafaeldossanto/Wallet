@@ -155,6 +155,7 @@
   "filterAllAccounts": "Todas as contas",
 
   "cardsEmpty": "Nenhum cartão de crédito conectado.",
+  "cardsReorderHandle": "Arraste para mudar a ordem",
   "cardCurrentBill": "Fatura atual",
   "cardDueDate": "Vencimento",
   "cardClosingDate": "Fechamento",
@@ -503,6 +504,7 @@
   "errorSubscriptionTransactionNotFound": "Essa compra não foi encontrada.",
   "errorSubscriptionNotACardPurchase": "Só dá para marcar compras à vista no cartão de crédito.",
   "errorSubscriptionNotFound": "Essa assinatura não existe mais. Atualize a tela.",
+  "errorCardsInvalidOrder": "Não deu para salvar a ordem dos cartões. Atualize a tela e tente de novo.",
   "errorUnexpected": "Algo deu errado. Tente de novo.",
   "errorConsentExpired": "A autorização deste banco venceu. Renove para voltar a atualizar.",
   "errorConsentNotRenewed": "A renovação ainda não apareceu no banco. Tente de novo em instantes.",

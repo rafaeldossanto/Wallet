@@ -461,6 +461,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cardsEmpty => 'Nenhum cartão de crédito conectado.';
 
   @override
+  String get cardsReorderHandle => 'Arraste para mudar a ordem';
+
+  @override
   String get cardCurrentBill => 'Fatura atual';
 
   @override
@@ -1542,6 +1545,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorSubscriptionNotFound =>
       'Essa assinatura não existe mais. Atualize a tela.';
+
+  @override
+  String get errorCardsInvalidOrder =>
+      'Não deu para salvar a ordem dos cartões. Atualize a tela e tente de novo.';
 
   @override
   String get errorUnexpected => 'Algo deu errado. Tente de novo.';

@@ -40,6 +40,10 @@ abstract class LoadController<T> extends ChangeNotifier {
 
   Loadable<T> get state => _state;
 
+  /// For a controller that also tells the others when it changes something.
+  @protected
+  DataChanges? get dataChanges => _dataChanges;
+
   ApiException? get refreshError => _refreshError;
 
   bool get isRefreshing => _refreshing;
@@ -61,6 +65,14 @@ abstract class LoadController<T> extends ChangeNotifier {
     _refreshing = true;
     _notify();
     await _run();
+  }
+
+  /// Shows [value] now, as if the fetch had returned it. For a change the user just made that
+  /// the screen shows before the server confirms it.
+  @protected
+  void show(T value) {
+    _state = Loaded(value);
+    _notify();
   }
 
   Future<void> _run() async {

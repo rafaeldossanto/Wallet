@@ -1,6 +1,6 @@
 ---
 tags: [arquitetura, backend, bff]
-atualizado: 2026-10-24
+atualizado: 2026-12-03
 porta: 8080
 repo: Work/Wallet/bff
 ---
@@ -43,7 +43,7 @@ bff/src/main/java/com/wallet/bff/
   model/dto/    request/ e response/ (os contratos do app)
   ratelimit/    janela fixa por IP (auth) e por usuário
   service/      AuthService, SessionDelivery, HomeService, ScreenService,
-                CalendarService, ConnectionService, PlanningService, SubscriptionService, ScreenMonth
+                CalendarService, CardOrderService, ConnectionService, PlanningService, SubscriptionService, ScreenMonth
   trace/        X-Trace-Id
 ```
 
@@ -81,6 +81,7 @@ bff/src/main/java/com/wallet/bff/
 | GET | `/api/transactions` | `/internal/transactions` (mesmos filtros, repassados sem interpretar). Com `q`: 30 por minuto por usuário (`wallet.rate-limit.search-limit`) e grupo `SEARCH` |
 | GET | `/api/accounts` | `/internal/accounts` (o filtro de conta do extrato; com cache) |
 | GET | `/api/cards` | `/internal/credit-cards` |
+| PUT | `/api/cards/order` | `/internal/cards/order` com `{ accountIds }` (204): a ordem dos cartões. Os ids vão como vieram e o core responde 422 `cards.invalid_order` (id que não é cartão da pessoa ou repetido); lista parcial vale, os cartões fora dela vão para o fim. Descarta o cache de telas do usuário (`cache.evictUser`, como o `ConnectionService`), porque `GET /api/cards` e `/api/home` guardam a ordem antiga |
 | GET | `/api/cards/{accountId}/bills` | `/internal/credit-cards/{accountId}/bills` |
 | GET | `/api/investments` | `/internal/investments` |
 | GET | `/api/investments/history?period=` | `net-worth` do período (1M, 3M, 6M, 1A ou TUDO = até 2 anos), só o total investido por dia; cache por período |

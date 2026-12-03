@@ -66,6 +66,7 @@ extension ErrorMessages on AppLocalizations {
         'subscriptions.transaction_not_found' => errorSubscriptionTransactionNotFound,
         'subscriptions.not_a_card_purchase' => errorSubscriptionNotACardPurchase,
         'subscriptions.monthly_not_found' || 'subscriptions.annual_not_found' => errorSubscriptionNotFound,
+        'cards.invalid_order' => errorCardsInvalidOrder,
         _ => errorUnexpected,
       };
 

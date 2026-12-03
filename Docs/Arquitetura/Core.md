@@ -1,6 +1,6 @@
 ---
 tags: [arquitetura, backend, core]
-atualizado: 2026-10-24
+atualizado: 2026-12-03
 porta: 8081
 repo: Work/Wallet/core
 ---
@@ -180,6 +180,7 @@ sem uma `WALLET_GATEWAY_KEY` real.
 | GET | `/internal/transactions` | Extrato com filtros `from`, `to` (padrão: mês corrente, máx. 366 dias), `accountId`, `direction`, `q`, paginado. Com `q`: máx. 93 dias, até 5000 transações lidas e bulkhead `search` ([[#Busca por texto]]) |
 | GET | `/internal/credit-cards` | Cartões com limite, disponível e a próxima fatura a pagar |
 | GET | `/internal/credit-cards/{accountId}/bills` | Faturas do cartão, da mais recente para a mais antiga |
+| PUT | `/internal/cards/order` | Grava a ordem dos cartões (`{ accountIds }`; 204). 422 `cards.invalid_order` se algum id não é cartão de crédito da pessoa ou se repete. Ver [[#Ordem dos cartões (desde 2026-12-03)]] |
 | GET | `/internal/investments` | Posições abertas e total por tipo |
 | GET | `/internal/insights/spending-by-category?month=2026-09` | Gasto por categoria no mês (padrão: mês corrente) |
 | GET | `/internal/insights/net-worth?from=&to=` | Patrimônio dia a dia (padrão: últimos 30 dias, máx. 731). Lê só os snapshots do período e um anterior por conta e posição. Bulkhead `screens` |
@@ -643,6 +644,27 @@ criar o gasto fixo normalmente (o app abre o formulário preenchido); `DELETE ..
 - A Pluggy de demonstração gera seis no Itaú (aluguel, condomínio, Enel, Sabesp, Vivo e plano de
   saúde); `DemoPlanningIT` sincroniza `demo-itau` pelo adaptador de verdade e confere.
 
+### Ordem dos cartões (desde 2026-12-03)
+
+A pessoa escolhe a ordem dos cartões de crédito; ela fica no servidor (módulo `banking`, os cartões
+são contas dele) e vale para toda lista de cartões: a aba Cartões (`GET /internal/credit-cards`) e o
+`creditCards` da home.
+
+- **Guardada** em `card_positions` (V19): uma linha por cartão posicionado, `position` de 0 a n-1.
+  `PUT /internal/cards/order` troca a ordem inteira da pessoa numa transação só (apaga as linhas
+  dela e grava as novas, na ordem recebida; o insert é `ON CONFLICT DO UPDATE`, então dois envios ao
+  mesmo tempo não quebram a chave). Lista vazia apaga as posições e a ordem volta a ser a de
+  `created_at`.
+- **Lista parcial não é erro**: os cartões fora da lista vão para o fim, entre eles pela ordem de
+  `created_at`. É também o que acontece com um cartão conectado depois de a ordem ser salva.
+- **Regra pura** em `CardOrder` (`sort` e `isValid`, com teste): posição salva primeiro, depois
+  `created_at` e `id` (desempate estável); posição de cartão que sumiu é ignorada.
+  `BankingReadService.listCreditCards` lê as posições e aplica a regra.
+- **Erro**: 422 `cards.invalid_order` quando algum id não é cartão de crédito **da pessoa** (conta
+  corrente, cartão de outra pessoa, id desconhecido) ou aparece duas vezes; a ordem anterior fica como
+  estava. `accountIds` ausente ou com `null` é 400. Apagar o cartão apaga a posição (cascata).
+- Não muda a ordem das contas bancárias nem a das assinaturas.
+
 ### Assinaturas dos cartões (desde 2026-12-02)
 
 `GET /internal/subscriptions` mostra o que é cobrado nos cartões de crédito: as **mensais** o core
@@ -657,6 +679,14 @@ detecta nas compras do cartão; as **anuais** a pessoa marca à mão a partir de
   dia, nenhum valor mais que o dobro de outro, mais de 2 por mês em média é hábito, e a série
   parada (a próxima cobrança já devia ter vindo há mais de 3 dias) fica fora. Por isso a assinatura
   cancelada, ou que virou anual, some sozinha: nada é gravado sobre as mensais.
+- **Virou plano maior** (desde 2026-12-03): a série também some **na hora** em que o plano mais longo
+  é cobrado, sem esperar a mensal seguinte atrasar. `RecurringCardCharges` descarta a série quando,
+  no mesmo cartão e com a mesma chave de descrição, há uma cobrança que conta (as mesmas regras de
+  "fora" abaixo) **depois** da última da série e com valor **maior que 2 vezes** o da última
+  (`MAX_AMOUNT_RATIO`). Se a mensal continua depois da cobrança grande (uma compra avulsa no mesmo
+  lugar), a última da série fica depois dela e a série segue. Cobrança grande antes da última
+  mensal, em outro cartão ou com outra descrição não conta. Só os cartões: `RecurringDebits` (débitos
+  em conta) não muda.
 - **Fora** antes de agrupar: transação excluída, entrada (estorno), valor não positivo, compra
   parcelada (`installmentTotal` > 1) e linha de IOF (a chave tem a palavra `iof`, por
   `TextKeys.containsWords`), porque o IOF de uma assinatura em dólar também se repete todo mês.

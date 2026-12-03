@@ -844,6 +844,12 @@ abstract class AppLocalizations {
   /// **'Nenhum cartão de crédito conectado.'**
   String get cardsEmpty;
 
+  /// No description provided for @cardsReorderHandle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arraste para mudar a ordem'**
+  String get cardsReorderHandle;
+
   /// No description provided for @cardCurrentBill.
   ///
   /// In pt, this message translates to:
@@ -2637,6 +2643,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Essa assinatura não existe mais. Atualize a tela.'**
   String get errorSubscriptionNotFound;
+
+  /// No description provided for @errorCardsInvalidOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para salvar a ordem dos cartões. Atualize a tela e tente de novo.'**
+  String get errorCardsInvalidOrder;
 
   /// No description provided for @errorUnexpected.
   ///

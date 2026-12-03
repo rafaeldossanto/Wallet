@@ -415,3 +415,12 @@ atualizado: 2026-10-19
   painel de Assinaturas à direita (no celular, em cima). O Início ganhou um resumo com o total por mês.
   Ver [[Core]], [[BFF]] e [[App Flutter]].
 - **v0.1.10** (build 11) preparada com as assinaturas, a pedido do Rafael.
+- **Ordem dos cartões**, a pedido do Rafael: na aba Cartões, cada cartão tem uma alça para arrastar
+  (no celular, basta segurar o cartão). A ordem fica salva no servidor (`card_positions`, V19), então
+  vale em todo aparelho ligado ao mesmo Wallet. O Início e os grupos do painel de Assinaturas seguem a
+  mesma ordem.
+- Depois de ver as assinaturas, o Rafael notou uma mensal que tinha virado plano anual e continuava na
+  lista. Agora, quando o mesmo cartão recebe uma cobrança com a mesma descrição, depois da última
+  mensal e com mais que o dobro do valor dela, a mensal sai da lista na hora, sem esperar a cobrança
+  do mês seguinte atrasar.
+- **v0.1.10** publicada e **v0.1.11** (build 12) preparada com a ordem dos cartões, a pedido do Rafael.
