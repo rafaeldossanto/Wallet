@@ -58,6 +58,9 @@ void main() {
     });
   });
 
+  /// The cards screen's own list: the cards sit in a list of their own (to be dragged), inside it.
+  final screenList = find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first;
+
   Future<void> openApp(WidgetTester tester, {Size size = const Size(400, 860)}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -98,7 +101,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.getTopLeft(find.text('Assinaturas')).dy, lessThan(tester.getTopLeft(find.text('Cartão Demo •••• 5162').first).dy));
-      await tester.scrollUntilVisible(find.text('Vencimento').first, 300);
+      await tester.scrollUntilVisible(find.text('Vencimento').first, 300, scrollable: screenList);
       expect(find.text('Vencimento'), findsWidgets);
     });
 
@@ -263,9 +266,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // The cards screen: its panel with the yearly plans, and the cards under it.
-      await tester.scrollUntilVisible(find.text('Anuais'), 300);
+      await tester.scrollUntilVisible(find.text('Anuais'), 300, scrollable: screenList);
       expect(find.text('Anuais'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Vencimento').first, 300);
+      await tester.scrollUntilVisible(find.text('Vencimento').first, 300, scrollable: screenList);
       expect(find.text('Vencimento'), findsWidgets);
     });
 

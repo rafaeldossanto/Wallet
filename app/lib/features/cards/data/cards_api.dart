@@ -10,6 +10,11 @@ class CardsApi {
   Future<List<CreditCard>> cards() async =>
       [for (final card in Json.listOf(await _api.get('/api/cards'))) CreditCard.fromJson(card)];
 
+  /// Saves the order the cards are shown in: every card's account id, first to last.
+  Future<void> saveOrder(List<String> accountIds) async {
+    await _api.put('/api/cards/order', body: {'accountIds': accountIds});
+  }
+
   /// Newest first.
   Future<List<Bill>> bills(String accountId) async {
     final bills = [

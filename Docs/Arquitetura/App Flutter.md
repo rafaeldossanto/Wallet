@@ -316,10 +316,11 @@ mensais ocultas; o app só mostra e marca.
   assinaturas da anterior.
 - **Aba Cartões:** com o mesmo arranjo do Início (`LayoutBuilder` em 1000 px, `ContentWidth` de
   1320 px): largo, os cartões à esquerda (`flex: 3`) e o painel de Assinaturas à direita
-  (`flex: 2`); no celular, o painel primeiro e os cartões embaixo. O `_CardDetails` não mudou.
+  (`flex: 2`); no celular, o painel primeiro e os cartões embaixo. O conteúdo do `_CardDetails`
+  não mudou; a ordem dos cartões é do dono (ver "Ordem dos cartões").
 - **Painel** (`SubscriptionsPanel`): o total por mês e a quantidade no topo; as mensais agrupadas
-  por cartão (o nome vem do `CardsController`; cartão que não acha é "Cartão"), cada grupo com o
-  subtotal; cada linha com o dia do mês, o valor e o menu "Não é assinatura" (oculta e mostra
+  por cartão, na ordem dos cartões da tela (o nome vem do `CardsController`; cartão que não acha é
+  "Cartão" e fica por último), cada grupo com o subtotal; cada linha com o dia do mês, o valor e o menu "Não é assinatura" (oculta e mostra
   "Removida das assinaturas" com "Desfazer"). O bloco "Anuais" (só havendo) traz o cartão, o
   valor, "Renova em {data}" e "Desmarcar assinatura anual". Sem anual, a dica "Plano anual?
   Marque a compra no Extrato." aparece. Se a carga falha, o erro e o "Tentar de novo" ficam dentro
@@ -333,6 +334,31 @@ mensais ocultas; o app só mostra e marca.
 - **Erros** (traduzidos pelo código): `subscriptions.transaction_not_found`,
   `subscriptions.not_a_card_purchase` (422) e `subscriptions.monthly_not_found` /
   `subscriptions.annual_not_found`.
+
+## Ordem dos cartões
+
+O dono arrasta os cartões na aba Cartões para pôr o que quiser em primeiro lugar. O servidor
+guarda a ordem (`PUT /api/cards/order`, corpo `{"accountIds": [...]}` com todos os cartões da
+tela, 204; `422 cards.invalid_order` quando algum id não é cartão do usuário ou se repete) e já
+entrega `GET /api/cards` e o `creditCards` de `GET /api/home` na ordem salva. **O app não ordena
+nada por conta própria**: mostra a ordem que veio ou a que o usuário acabou de arrastar.
+
+- **Arrastar:** a coluna de cartões é um `ReorderableListView` (`shrinkWrap`, sem rolagem própria,
+  `buildDefaultDragHandles: false`) dentro do `ListView` da tela. Cada cartão traz a alça
+  `Icons.drag_indicator` no canto do cabeçalho (`SectionCard.trailing`), com a dica "Arraste para
+  mudar a ordem" e o cursor de agarrar no desktop. No celular, segurar o cartão em qualquer ponto
+  também arrasta (`ReorderableDelayedDragStartListener`). Com um cartão só não há alça nem arraste.
+  Testes que rolam a tela precisam apontar a lista da tela (`scrollable:`), porque agora há duas.
+- **`CardsController.move`:** reordena na hora (otimista) e manda o `PUT` com a lista inteira. Deu
+  certo: avisa o `DataChanges`, e o Início e os outros recarregam. Falhou: a ordem anterior volta e
+  a tela mostra um SnackBar com o erro traduzido (`cards.invalid_order`: "Não deu para salvar a
+  ordem dos cartões. Atualize a tela e tente de novo."). Um novo arraste durante o `PUT` é
+  permitido e manda a ordem mais recente: não há fila, a última vence (a falha de um envio mais
+  antigo não desfaz nada, e uma recarga no meio não traz a ordem velha de volta). Para isso o
+  `LoadController` ganhou `show(valor)` e `dataChanges`, de uso das subclasses.
+- **Assinaturas:** os grupos do painel seguem a ordem do mapa `cardLabels`, que é a dos cartões da
+  tela; grupo de cartão que não está na lista vai para o fim.
+- **Início:** só recarrega com o `DataChanges`; o card de cartões mostra `creditCards` como veio.
 
 ## Planejamento (desde 2026-10-18)
 

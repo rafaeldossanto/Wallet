@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/api/api_exception.dart';
 import '../../../core/format/dates.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/credit_card.dart';
@@ -14,13 +16,56 @@ import '../../subscriptions/presentation/subscriptions_controller.dart';
 import '../../subscriptions/presentation/subscriptions_panel.dart';
 import '../data/cards_api.dart';
 
+/// The cards in the order the user chose, which the server keeps. Dragging a card shows the new
+/// order at once and saves it; when the save fails, the order goes back.
 class CardsController extends LoadController<List<CreditCard>> {
   CardsController(this._api, {super.dataChanges});
 
   final CardsApi _api;
 
+  /// Saves in flight, and which one is the latest: the last order wins.
+  int _saving = 0;
+  int _latest = 0;
+
   @override
-  Future<List<CreditCard>> fetch() => _api.cards();
+  Future<List<CreditCard>> fetch() async {
+    final current = state;
+    // A reload that meets a drag still being saved would bring the old order back for a moment.
+    if (_saving > 0 && current is Loaded<List<CreditCard>>) {
+      return current.value;
+    }
+    return _api.cards();
+  }
+
+  /// Moves the card at [oldIndex] to [newIndex], the position it ends in once it is out of the
+  /// list. Null when it was saved; the error to show otherwise (the order then goes back).
+  Future<ApiException?> move(int oldIndex, int newIndex) async {
+    final current = state;
+    if (current is! Loaded<List<CreditCard>> || oldIndex == newIndex) {
+      return null;
+    }
+    final before = current.value;
+    final cards = [...before];
+    cards.insert(newIndex, cards.removeAt(oldIndex));
+    show(cards);
+    final mine = ++_latest;
+    _saving++;
+    try {
+      await _api.saveOrder([for (final card in cards) card.accountId]);
+    } on ApiException catch (error) {
+      _saving--;
+      // Only the newest order is on screen to be taken back; an older one that failed was replaced.
+      if (mine != _latest) {
+        return null;
+      }
+      show(before);
+      return error;
+    }
+    _saving--;
+    // So the overview and the others reload with the new order.
+    dataChanges?.changed();
+    return null;
+  }
 }
 
 /// The cards, and beside them (above, on a phone) what they are charged every month.
@@ -43,10 +88,7 @@ class CardsScreen extends StatelessWidget {
           Loaded<List<CreditCard>>(:final value) => LayoutBuilder(
               builder: (context, constraints) {
                 final wide = constraints.maxWidth >= OverviewScreen.twoColumnsWidth;
-                final cards = Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final card in value) ...[_CardDetails(card: card), const SizedBox(height: 16)]],
-                );
+                final cards = _CardList(cards: value, onMove: (oldIndex, newIndex) => _move(context, oldIndex, newIndex));
                 final subscriptions = SubscriptionsPanel(cardLabels: {for (final card in value) card.accountId: card.label});
                 return ListView(
                   padding: EdgeInsets.fromLTRB(wide ? 8 : 16, 16, wide ? 24 : 16, 24),
@@ -81,12 +123,80 @@ class CardsScreen extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _move(BuildContext context, int oldIndex, int newIndex) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final error = await context.read<CardsController>().move(oldIndex, newIndex);
+    if (error != null) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorMessage(error))));
+    }
+  }
+}
+
+/// The cards, one over the other, that the user drags to put in the order they want. With a
+/// single card there is nothing to drag. The list sits inside the screen's own scrolling.
+class _CardList extends StatelessWidget {
+  const _CardList({required this.cards, required this.onMove});
+
+  final List<CreditCard> cards;
+  final void Function(int oldIndex, int newIndex) onMove;
+
+  /// A finger cannot tell a drag from a scroll at once, so on a phone holding the card is what
+  /// picks it up; the handle is for the mouse and for a deliberate grab.
+  static bool get _holdToDrag =>
+      defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+
+  @override
+  Widget build(BuildContext context) {
+    final movable = cards.length > 1;
+    return ReorderableListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      onReorderItem: onMove,
+      children: [
+        for (final (index, card) in cards.indexed)
+          Padding(
+            key: ValueKey(card.accountId),
+            padding: const EdgeInsets.only(bottom: 16),
+            child: !movable
+                ? _CardDetails(card: card)
+                : _holdToDrag
+                    ? ReorderableDelayedDragStartListener(
+                        index: index, child: _CardDetails(card: card, handle: _DragHandle(index: index)))
+                    : _CardDetails(card: card, handle: _DragHandle(index: index)),
+          ),
+      ],
+    );
+  }
+}
+
+class _DragHandle extends StatelessWidget {
+  const _DragHandle({required this.index});
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: context.l10n.cardsReorderHandle,
+        child: ReorderableDragStartListener(
+          index: index,
+          child: const MouseRegion(
+            cursor: SystemMouseCursors.grab,
+            child: Padding(padding: EdgeInsets.all(8), child: Icon(Icons.drag_indicator)),
+          ),
+        ),
+      );
 }
 
 class _CardDetails extends StatelessWidget {
-  const _CardDetails({required this.card});
+  const _CardDetails({required this.card, this.handle});
 
   final CreditCard card;
+
+  /// The grip to drag the card by, when it can be moved.
+  final Widget? handle;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +206,7 @@ class _CardDetails extends StatelessWidget {
     final used = card.usedShare;
     return SectionCard(
       title: card.label,
+      trailing: handle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
