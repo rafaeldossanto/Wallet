@@ -414,3 +414,4 @@ atualizado: 2026-10-19
   (V18). A aba Cartões passou a usar a largura toda, como o Início: os cartões ficam à esquerda e o
   painel de Assinaturas à direita (no celular, em cima). O Início ganhou um resumo com o total por mês.
   Ver [[Core]], [[BFF]] e [[App Flutter]].
+- **v0.1.10** (build 11) preparada com as assinaturas, a pedido do Rafael.
